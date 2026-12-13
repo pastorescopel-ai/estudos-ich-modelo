@@ -107,14 +107,14 @@ const dt=(n,h)=>d(n)+"T"+(h||"19:30");
 const uid=()=>Math.random().toString(36).slice(2,10);
 function seed(){
  const duplas=[
-  {id:"d1",cod:"D01",m1:"Ana Paula",m2:"Márcia Lopes",tel:"19991110001",un:"Betel",tok:uid()+uid()},
-  {id:"d2",cod:"D02",m1:"José Carlos",m2:"Rafael Mendes",tel:"19991110002",un:"Emanuel",tok:uid()+uid()},
-  {id:"d3",cod:"D03",m1:"Cláudia Reis",m2:"Sônia Alves",tel:"19991110003",un:"Maranata",tok:uid()+uid()},
-  {id:"d4",cod:"D04",m1:"Lucas Prado",m2:"Bruno Teixeira",tel:"19991110004",un:"Jovens",tok:uid()+uid()},
+  {id:"d1",cod:"D01",m1:"Ana Paula",m2:"Márcia Lopes",tel:"(19) 99111-0001",un:"Betel",tok:uid()+uid()},
+  {id:"d2",cod:"D02",m1:"José Carlos",m2:"Rafael Mendes",tel:"(19) 99111-0002",un:"Emanuel",tok:uid()+uid()},
+  {id:"d3",cod:"D03",m1:"Cláudia Reis",m2:"Sônia Alves",tel:"(19) 99111-0003",un:"Maranata",tok:uid()+uid()},
+  {id:"d4",cod:"D04",m1:"Lucas Prado",m2:"Bruno Teixeira",tel:"(19) 99111-0004",un:"Jovens",tok:uid()+uid()},
   ...seedClasses()];
  const A=(dp,nome,sit,serie,lic,o)=>Object.assign({id:uid(),dupla:dp,nome,tel:"",bairro:"",origem:"Amigo",sit,serie,lic,prox:"",ini:"",aceitou:"",bat:"",ato:"",pos:[false,false,false],obs:""},o||{});
  const alunos=[
-  A("d1","João Silva","estudando","biblia",5,{tel:"19988887777",bairro:"Jd. Amanda",prox:dt(2,"15:00"),ini:d(-30),origem:"Vizinho"}),
+  A("d1","João Silva","estudando","biblia",5,{tel:"(19) 98888-7777",bairro:"Jd. Amanda",prox:dt(2,"15:00"),ini:d(-30),origem:"Vizinho"}),
   A("d1","Rita Souza","estudando","restaurador",2,{prox:dt(-3),ini:d(-12),origem:"Pequeno grupo"}),
   A("d1","Pedro Lima","aceitou","ensinos",0,{aceitou:d(-4),origem:"Colega"}),
   A("d1","Marta Gomes","lista","biblia",0,{origem:"Familiar"}),
@@ -131,22 +131,22 @@ function seed(){
  const admins=[{id:"a1",nome:"Everson de Carvalho Ferreira",email:"pastor@exemplo.com",papel:"Admin master",ativo:true},
   {id:"a2",nome:"(exemplo) Ministério Pessoal",email:"ministeriopessoal@exemplo.com",papel:"Admin",ativo:true},
   {id:"r1",nome:"(exemplo) Equipe da recepção",email:"recepcao@exemplo.com",papel:"Recepção",ativo:true}];
- alunos.push(A("d3","Simone Arruda","lista","biblia",0,{deleg:d(-5),tel:"19977776666",bairro:"Jd. Rosolém",origem:"Visita (recepção)",novo:true,obs:"Visitou no sábado. Interesse: Estudo bíblico, Oração. Pedido: saúde da mãe."}));
+ alunos.push(A("d3","Simone Arruda","lista","biblia",0,{deleg:d(-5),tel:"(19) 97777-6666",bairro:"Jd. Rosolém",origem:"Visita (recepção)",novo:true,obs:"Visitou no sábado. Interesse: Estudo bíblico, Oração. Pedido: saúde da mãe."}));
  alunos.push(...seedAlunosClasses());
  return {duplas,alunos,admins,visitas:seedVisitas()};
 }
-function seedClasses(){return [{id:"c1",tipo:"classe",cod:"C01",m1:"Edson Barros",m2:"",tel:"19991110011",un:"Escola Sabatina",tok:uid()+uid()},
- {id:"c2",tipo:"classe",cod:"C02",m1:"Lídia Mota",m2:"Rosa Vieira",tel:"19991110012",un:"Espaço Novo Tempo",tok:uid()+uid()}]}
+function seedClasses(){return [{id:"c1",tipo:"classe",cod:"C01",m1:"Edson Barros",m2:"",tel:"(19) 99111-0011",un:"Escola Sabatina",tok:uid()+uid()},
+ {id:"c2",tipo:"classe",cod:"C02",m1:"Lídia Mota",m2:"Rosa Vieira",tel:"(19) 99111-0012",un:"Espaço Novo Tempo",tok:uid()+uid()}]}
 function seedAlunosClasses(){const B={tel:"",bairro:"",origem:"Classe bíblica",prox:"",ini:"",aceitou:"",bat:"",ato:"",pos:[false,false,false],obs:""};
- return [Object.assign({},B,{id:uid(),dupla:"c1",nome:"João Silva",tel:"19988887777",sit:"estudando",serie:"biblia",lic:3,ini:d(-10),prox:dt(7,"09:00")}),
+ return [Object.assign({},B,{id:uid(),dupla:"c1",nome:"João Silva",tel:"(19) 98888-7777",sit:"estudando",serie:"biblia",lic:3,ini:d(-10),prox:dt(7,"09:00")}),
   Object.assign({},B,{id:uid(),dupla:"c1",nome:"Teresa Moura",sit:"estudando",serie:"ensinos",lic:6,ini:d(-25),prox:dt(7,"09:00")}),
   Object.assign({},B,{id:uid(),dupla:"c2",nome:"Paulo Henrique",sit:"estudando",serie:"restaurador",lic:9,ini:d(-45),prox:dt(1,"20:00")}),
   Object.assign({},B,{id:uid(),dupla:"c2",nome:"Fábio Rocha",sit:"estudando",serie:"ensinos",lic:4,ini:d(-14),prox:dt(1,"20:00")})]}
 function seedVisitas(){const V=(nome,o)=>Object.assign({id:uid(),nome,tel:"",bairro:"",data:d(0),primeira:true,como:"Convite de um membro",convidou:"",inter:[],pedido:"",autoriza:true,status:"pendente",dupla:"",em:"",por:"Recepção"},o);
- return [V("Roberto Santana",{tel:"19981234567",bairro:"Vila Real",data:d(-1),como:"Passou em frente",inter:["Estudo bíblico","Conhecer a igreja"]}),
-  V("Luciana e Marcos Pires",{tel:"19982345678",bairro:"Jd. Amanda",data:d(-1),convidou:"Irmã Cláudia",inter:["Visita em casa","Oração"],pedido:"Pelo emprego do Marcos"}),
+ return [V("Roberto Santana",{tel:"(19) 98123-4567",bairro:"Vila Real",data:d(-1),como:"Passou em frente",inter:["Estudo bíblico","Conhecer a igreja"]}),
+  V("Luciana e Marcos Pires",{tel:"(19) 98234-5678",bairro:"Jd. Amanda",data:d(-1),convidou:"Irmã Cláudia",inter:["Visita em casa","Oração"],pedido:"Pelo emprego do Marcos"}),
   V("Kelly Andrade",{bairro:"Parque Ortolândia",data:d(-8),primeira:false,como:"Internet / redes sociais",inter:["Pequeno grupo"],autoriza:false}),
-  V("Simone Arruda",{tel:"19977776666",bairro:"Jd. Rosolém",data:d(-6),inter:["Estudo bíblico","Oração"],pedido:"Saúde da mãe",status:"delegada",dupla:"d3",em:d(-5)})];
+  V("Simone Arruda",{tel:"(19) 97777-6666",bairro:"Jd. Rosolém",data:d(-6),inter:["Estudo bíblico","Oração"],pedido:"Saúde da mãe",status:"delegada",dupla:"d3",em:d(-5)})];
 }
 const KEY3="ich-estudos-proto-v3";
 const IGEX=["Igreja Central de Hortolândia","Igreja Jardim Amanda","Igreja Jardim Rosolém"];
@@ -185,6 +185,13 @@ const dig=t=>String(t||"").replace(/\D/g,"").slice(-9);
 function mesmo(a,b){if(a.id===b.id)return false;const ta=dig(a.tel),tb=dig(b.tel);return (ta.length>=8&&ta===tb)||(norm(a.nome)&&norm(a.nome)===norm(b.nome))}
 function outros(a){return S.alunos.filter(b=>b.dupla!==a.dupla&&mesmo(a,b))}
 const ondeTxt=l=>[...new Set(l.map(b=>titEq(dupla(b.dupla))))].join(", ");
+function fmtTel(v){let n=String(v||"").replace(/\D/g,"");if(n.length>11&&n.startsWith("55"))n=n.slice(2);n=n.slice(0,11);
+ if(!n)return "";if(n.length<=2)return "("+n;const dd=n.slice(0,2),r=n.slice(2);
+ if(n.length<=6)return `(${dd}) ${r}`;if(n.length<=10)return `(${dd}) ${r.slice(0,4)}-${r.slice(4)}`;return `(${dd}) ${r.slice(0,5)}-${r.slice(5)}`}
+function telErro(v){const n=String(v||"").replace(/\D/g,"");if(!n)return "";if(n.length<10)return "WhatsApp incompleto. Use o DDD + número: (19) 99999-9999.";
+ if(+n.slice(0,2)<11)return "DDD inválido. Use um DDD do Brasil, como 19.";if(n.length===11&&n[2]!=="9")return "Celular com 11 dígitos começa com 9 depois do DDD: (19) 9XXXX-XXXX.";return ""}
+document.addEventListener("input",e=>{const el=e.target;if(!el.matches||!el.matches("input[data-tel]"))return;const pos=el.value.length-el.selectionEnd;el.value=fmtTel(el.value);
+ try{const c=Math.max(0,el.value.length-pos);el.setSelectionRange(c,c)}catch(_){}const er=telErro(el.value),ok=el.value.replace(/\D/g,"").length>=10;el.style.borderColor=ok&&er?"var(--er)":ok?"var(--ok)":""});
 function toast(m){const t=document.createElement("div");t.className="toast";t.textContent=m;document.body.appendChild(t);setTimeout(()=>t.remove(),2200)}
 function linkDupla(x){return "https://estudos-ich.vercel.app/d/"+x.tok}
 function vencido(a){return a.prox&&new Date(a.prox)<now()&&["estudando","decisao","aceitou"].includes(a.sit)}
@@ -315,7 +322,7 @@ function editAluno(id){
  ${!novo?painelAcomp(a)+`<div class="nm" style="margin-top:12px">Dados do aluno</div>`:""}
  ${V.view==="admin"?`<label>Dupla ou classe</label><select data-f="dupla">${S.duplas.filter(x=>!x.fim||x.id===a.dupla).map(x=>`<option value="${x.id}" ${x.id===a.dupla?"selected":""}>${esc(nomeDupla(x))}</option>`).join("")}</select>`:""}
  <label>Nome</label><input data-f="nome" value="${esc(a.nome)}" placeholder="Maria Oliveira">
- <div class="two"><div><label>WhatsApp</label><input data-f="tel" inputmode="tel" value="${esc(a.tel)}" placeholder="19 99999-9999"></div>
+ <div class="two"><div><label>WhatsApp</label><input data-f="tel" inputmode="tel" data-tel maxlength="15" autocomplete="tel" placeholder="(19) 99999-9999" value="${esc(fmtTel(a.tel))}"></div>
  <div><label>Bairro</label><input data-f="bairro" value="${esc(a.bairro)}" placeholder="Jd. Amanda"></div></div>
  <label>De onde veio o contato</label><select data-f="origem">${ORIG.map(o=>`<option ${o===a.origem?"selected":""}>${o}</option>`).join("")}</select>
  <label>Situação</label><div>${Object.keys(SIT).map(k=>`<button class="chip ${a.sit===k?"on":""}" data-sit="${k}">${SIT[k]}</button>`).join("")}</div>
@@ -344,6 +351,7 @@ function editAluno(id){
   if(t.dataset.pos){sync();a.pos[+t.dataset.pos]=!a.pos[+t.dataset.pos];draw();return}
   if(t.hasAttribute("data-del")){ask("Remover "+a.nome+"?",()=>{S.alunos=S.alunos.filter(x=>x.id!==a.id);save();m.remove();render()},"Remover");return}
   if(t.hasAttribute("data-save")){sync();if(!a.nome.trim()){m.querySelector("[data-err]").textContent="Digite o nome.";return}
+   if(telErro(a.tel)){m.querySelector("[data-err]").textContent=telErro(a.tel);return}a.tel=fmtTel(a.tel);
    const err=m.querySelector("[data-err]"),orig=S.alunos.find(x=>x.id===a.id);
    const rep_=S.alunos.find(b=>b.dupla===a.dupla&&mesmo(a,b));
    if(rep_){err.textContent=`${rep_.nome} já está cadastrado(a) nesta ${isC(dupla(a.dupla))?"classe":"dupla"}${dig(rep_.tel)&&dig(rep_.tel)===dig(a.tel)?" com o mesmo WhatsApp":""}. Abra o cadastro existente em vez de criar outro.`;return}
@@ -530,7 +538,7 @@ const STV={pendente:["Aguardando dupla","s-aceitou"],delegada:["Com a dupla","s-
 function visCard(v,admin){const dp=dupla(v.dupla);
  return `<div class="row" style="display:block"><div style="display:flex;justify-content:space-between;gap:8px;align-items:center"><span class="nm">${esc(v.nome)}</span>
   <span class="chip ${STV[v.status][1]}">${STV[v.status][0]}${v.status==="delegada"&&dp?" "+esc(dp.cod):""}</span></div>
-  <div class="sub">${esc(curto(igrDe(v)))} · visitou em ${fmtD(v.data)}${v.primeira?" · 1ª vez":""}${v.bairro?" · "+esc(v.bairro):""}${v.tel?" · "+esc(v.tel):""}</div>
+  <div class="sub">${esc(curto(igrDe(v)))} · visitou em ${fmtD(v.data)}${v.primeira?" · 1ª vez":""}${v.bairro?" · "+esc(v.bairro):""}${v.tel?" · "+esc(fmtTel(v.tel)):""}</div>
   <div class="sub">${esc(v.como)}${v.convidou?" · convidado por "+esc(v.convidou):""}</div>
   ${v.inter.length?`<div style="margin-top:4px">${v.inter.map(i=>`<span class="chip">${esc(i)}</span>`).join("")}</div>`:""}
   ${v.pedido?`<div class="sub" style="margin-top:4px">Pedido de oração: ${esc(v.pedido)}</div>`:""}
@@ -565,7 +573,7 @@ function formVisita(){return `<form id="fv" onsubmit="event.preventDefault();sal
  <div class="nm">Nova visita</div>
  <label>Igreja visitada</label>${selIgr('name="igreja"',V.user?.igreja)}
  <label>Nome</label><input name="nome" placeholder="Nome da pessoa ou da família">
- <div class="two"><div><label>WhatsApp</label><input name="tel" inputmode="tel" placeholder="19 99999-9999"></div><div><label>Bairro</label><input name="bairro" placeholder="Jd. Amanda"></div></div>
+ <div class="two"><div><label>WhatsApp</label><input name="tel" inputmode="tel" data-tel maxlength="15" autocomplete="tel" placeholder="(19) 99999-9999"></div><div><label>Bairro</label><input name="bairro" placeholder="Jd. Amanda"></div></div>
  <div class="two"><div><label>Data da visita</label><input name="data" type="date" value="${d(0)}"></div><div><label>Veio antes?</label><select name="primeira"><option value="1">1ª vez</option><option value="0">Já veio antes</option></select></div></div>
  <label>Como conheceu a igreja</label><select name="como">${COMO.map(c=>`<option>${c}</option>`).join("")}</select>
  <label>Quem convidou (se alguém)</label><input name="convidou" placeholder="Nome do membro">
@@ -576,7 +584,8 @@ function formVisita(){return `<form id="fv" onsubmit="event.preventDefault();sal
  <button class="pri" style="width:100%;margin-top:6px">Registrar visita</button></form>`}
 
 function salvarVisita(f){const g=n=>f.elements[n].value.trim();if(!g("nome")){f.querySelector("[data-err]").textContent="Digite o nome.";return}
- S.visitas.push({id:uid(),nome:g("nome"),tel:g("tel"),bairro:g("bairro"),data:g("data")||d(0),primeira:g("primeira")==="1",como:g("como"),convidou:g("convidou"),
+ if(telErro(g("tel"))){f.querySelector("[data-err]").textContent=telErro(g("tel"));return}
+ S.visitas.push({id:uid(),nome:g("nome"),tel:fmtTel(g("tel")),bairro:g("bairro"),data:g("data")||d(0),primeira:g("primeira")==="1",como:g("como"),convidou:g("convidou"),
   inter:[...f.querySelectorAll("[name=inter]:checked")].map(x=>x.value),pedido:g("pedido"),autoriza:f.elements.autoriza.checked,status:"pendente",dupla:"",em:"",igreja:g("igreja"),por:V.view==="admin"?"Admin":"Recepção"});
  save();document.querySelector(".modal-bg")?.remove();render();toast("Visita registrada. Os admins vão encaminhar para uma dupla.")}
 
@@ -593,7 +602,7 @@ function editDupla(id,tipo){
  <div class="two"><div><label>Código</label><input data-f="cod" value="${esc(x.cod)}"></div><div><label>${cl?"Classe":"Unidade de ação"}</label><input data-f="un" value="${esc(x.un)}" placeholder="${cl?"Escola Sabatina":"Betel"}" ${cl?'list="lcl"':""}>${cl?`<datalist id="lcl">${CLASSES.map(c=>`<option value="${c}">`).join("")}</datalist>`:""}</div></div>
  <div class="two"><div><label>${cl?"Instrutor":"Membro 1"}</label><input data-f="m1" value="${esc(x.m1)}"></div><div><label>${cl?"Auxiliar (opcional)":"Membro 2"}</label><input data-f="m2" value="${esc(x.m2)}"></div></div>
  <label>Igreja (membro de)</label>${selIgr('data-f="igreja"',x.igreja)}
- <label>WhatsApp para enviar o link</label><input data-f="tel" value="${esc(x.tel)}" placeholder="19 99999-9999">
+ <label>WhatsApp para enviar o link</label><input data-f="tel" inputmode="tel" data-tel maxlength="15" autocomplete="tel" placeholder="(19) 99999-9999" value="${esc(fmtTel(x.tel))}">
  <p class="muted" data-err style="color:var(--er)"></p>
  <div class="foot">${!novo?`<button class="ghost" style="color:var(--er);margin-right:auto" data-del>Remover</button>`:""}<button data-x>Cancelar</button><button class="pri" data-save>Salvar</button></div></div>`;
  document.body.appendChild(m);
@@ -601,6 +610,7 @@ function editDupla(id,tipo){
   if(t.hasAttribute("data-del")){if(S.alunos.some(a=>a.dupla===x.id))return ask(`Essa ${cl?"classe":"dupla"} tem alunos. Passe os alunos para outra antes de remover.`);S.duplas=S.duplas.filter(d=>d.id!==x.id);save();m.remove();render();return}
   if(t.hasAttribute("data-save")){m.querySelectorAll("[data-f]").forEach(el=>x[el.dataset.f]=el.value.trim());
    if(cl?(!x.m1||!x.un):(!x.m1||!x.m2)){m.querySelector("[data-err]").textContent=cl?"Preencha a classe e o instrutor.":"Preencha os dois membros.";return}
+   if(telErro(x.tel)){m.querySelector("[data-err]").textContent=telErro(x.tel);return}x.tel=fmtTel(x.tel);
    if(S.duplas.some(d=>d.id!==x.id&&d.cod===x.cod)){m.querySelector("[data-err]").textContent="Esse código já existe.";return}
    const i=S.duplas.findIndex(d=>d.id===x.id);if(i<0)S.duplas.push(x);else S.duplas[i]=x;save();m.remove();render();if(novo)verLink(x.id)}});
 }
@@ -629,7 +639,7 @@ function importar(inp){const f=inp.files[0];if(!f)return;f.text().then(t=>{const
   if(!m1||(!cl&&!m2)||(cl&&!un)){erros.push(i+2);return}
   const cod=g("codigo")||(cl?"C":"D")+String(S.duplas.filter(x=>isC(x)===cl).length+1).padStart(2,"0");
   if(S.duplas.some(d=>d.cod===cod)){erros.push(i+2);return}
-  const ig=IGS().find(i=>norm(i)===norm(g("igreja")))||IGS()[0];if(g("igreja")&&norm(ig)!==norm(g("igreja")))avisos.push(i+2);S.duplas.push({id:uid(),tipo:cl?"classe":"dupla",cod,m1,m2,tel:g("whatsapp"),un,igreja:ig,tok:uid()+uid()});n++});
+  const ig=IGS().find(i=>norm(i)===norm(g("igreja")))||IGS()[0];if(g("igreja")&&norm(ig)!==norm(g("igreja")))avisos.push(i+2);S.duplas.push({id:uid(),tipo:cl?"classe":"dupla",cod,m1,m2,tel:fmtTel(g("whatsapp")),un,igreja:ig,tok:uid()+uid()});n++});
  save();render();ask(`${n} dupla(s) ou classe(s) importada(s).`+(erros.length?` Linhas ignoradas (faltando nome, classe ou código repetido): ${erros.join(", ")}.`:"")+(avisos.length?` Igreja não encontrada nas linhas ${avisos.join(", ")}: ficaram na sede. Cadastre a igreja na aba Distrito e corrija.`:""))});inp.value=""}
 function exportar(){const H=["dupla","unidade","aluno","whatsapp","bairro","origem","situacao","licao","licao_atual","inicio_estudo","proximo_contato","ato","data_ato","pos7","pos30","pos90","obs"];
  const q=v=>`"${String(v??"").replace(/"/g,'""')}"`;
@@ -658,7 +668,7 @@ const DEMO=[
  ["Entrada pelo link","A dupla missionária recebe um link pessoal no WhatsApp e entra sem senha. O link fica salvo no celular.",async tk=>{limparDemo();V.dupla="d1";go("login-dupla");await w(2500,tk);await toca(btn("Entrar",$("#app")),tk)}],
  ["Tela da dupla","A dupla vê só os próprios alunos, a meta de 4 estudando e 8 nomes, e os avisos: contato atrasado, sem retorno em 48h e aluno atendido também em outro lugar.",async tk=>{V.dupla="d1";if(V.view!=="dupla")go("dupla");await w(1500,tk);luz($(".grid"))}],
  ["Cadastrando um aluno","Vamos cadastrar a Maria: nome, WhatsApp, bairro, de onde veio o contato, a situação, a série de lições e o dia do próximo contato.",async tk=>{V.dupla="d1";go("dupla");await w(1200,tk);await toca(btn("+ Novo nome"),tk);const m=$(".modal-bg");
-  await digita(m.querySelector("[data-f=nome]"),"Maria Oliveira",tk);await digita(m.querySelector("[data-f=tel]"),"19 98877-6655",tk);await digita(m.querySelector("[data-f=bairro]"),"Jd. Amanda",tk);
+  await digita(m.querySelector("[data-f=nome]"),"Maria Oliveira",tk);await digita(m.querySelector("[data-f=tel]"),"19988776655",tk);await digita(m.querySelector("[data-f=bairro]"),"Jd. Amanda",tk);
   await escolhe(m.querySelector("[data-f=origem]"),"Vizinho",tk);await toca(m.querySelector('[data-sit="aceitou"]'),tk);await toca(m.querySelector('[data-serie="restaurador"]'),tk);
   await escolhe(m.querySelector("[data-f=prox]"),addD(d(0),2)+"T19:30",tk);await digita(m.querySelector("[data-f=obs]"),"Prefere estudar à noite, depois das 19h.",tk);
   await toca(m.querySelector("[data-save]"),tk);marcar(S.alunos,a=>a.nome==="Maria Oliveira"&&a.dupla==="d1");render();await w(600,tk);luz([...$$(".row")].find(r=>/Maria Oliveira/.test(r.innerText)))}],
@@ -675,7 +685,7 @@ const DEMO=[
  ["Login da recepção","Admins e recepção entram com e-mail e senha. Cada pessoa recebe um link para criar a própria senha.",async tk=>{V.loginEmail="";go("login-admin");await w(1000,tk);
   await digita($("[name=email]"),recep().email,tk);await toca(btn("Entrar",$("#app")),tk)}],
  ["Recepção registra uma visita","A recepção cadastra quem visitou a igreja: interesse, pedido de oração e se autorizou o contato.",async tk=>{if(V.view!=="recepcao"){V.user=recep();go("recepcao")}await w(800,tk);const f=$("#fv");
-  await digita(f.elements.nome,"Carlos Mendes",tk);await digita(f.elements.tel,"19 99123-4567",tk);await digita(f.elements.bairro,"Jd. Rosolém",tk);
+  await digita(f.elements.nome,"Carlos Mendes",tk);await digita(f.elements.tel,"19991234567",tk);await digita(f.elements.bairro,"Jd. Rosolém",tk);
   await escolhe(f.elements.como,"Convite de um membro",tk);await digita(f.elements.convidou,"Ana Paula",tk);
   await toca(f.querySelector('[name=inter][value="Estudo bíblico"]'),tk,600);await digita(f.elements.pedido,"Pela saúde da esposa.",tk);
   await toca(f.querySelector("button.pri"),tk);marcar(S.visitas,v=>v.nome==="Carlos Mendes");render();await w(500,tk);luz([...$$(".row")].find(r=>/Carlos Mendes/.test(r.innerText)))}],

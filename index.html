@@ -72,6 +72,7 @@ th{font-size:12px;color:var(--tx2);font-weight:500}
 .demo .pb{height:4px;background:#2f4458;border-radius:3px;overflow:hidden;margin-bottom:8px}.demo .pb i{display:block;height:4px;background:#85b7eb;width:0}
 .demo .ctl{display:flex;gap:6px;justify-content:space-between}.demo button{background:#2f4458;color:#fff;border-color:#40586f;padding:6px 10px;font-size:13px}
 .demo-hl{outline:3px solid #f0a92e!important;outline-offset:2px;border-radius:8px;transition:outline .2s}body.demo-on .toast{bottom:auto;top:14px}body.demo-on{padding-bottom:170px}body.demo-on .fab{bottom:170px}body.demo-on .modal-bg{align-items:flex-start;padding-top:8px}body.demo-on .modal{max-height:calc(100vh - 200px);border-radius:18px}.demo button{white-space:nowrap}
+.dtw{position:relative;display:flex;gap:6px;align-items:stretch}.dtw input[data-dt]{flex:1;min-width:0}.dtb{position:relative;flex:0 0 44px;display:flex;align-items:center;justify-content:center;border:1px solid #d3d1c7;border-radius:10px;background:#fff;font-size:18px;cursor:pointer;margin-top:4px}.dtb input{position:absolute;inset:0;opacity:0;width:100%;height:100%;margin:0;padding:0;cursor:pointer}
 .toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:#2c2c2a;color:#fff;padding:9px 14px;border-radius:10px;font-size:13.5px;z-index:30}
 .link{font-family:ui-monospace,Menlo,monospace;font-size:12px;background:#f1efe8;padding:6px 8px;border-radius:8px;word-break:break-all}
 </style>
@@ -192,6 +193,22 @@ function telErro(v){const n=String(v||"").replace(/\D/g,"");if(!n)return "";if(n
  if(+n.slice(0,2)<11)return "DDD inválido. Use um DDD do Brasil, como 19.";if(n.length===11&&n[2]!=="9")return "Celular com 11 dígitos começa com 9 depois do DDD: (19) 9XXXX-XXXX.";return ""}
 document.addEventListener("input",e=>{const el=e.target;if(!el.matches||!el.matches("input[data-tel]"))return;const pos=el.value.length-el.selectionEnd;el.value=fmtTel(el.value);
  try{const c=Math.max(0,el.value.length-pos);el.setSelectionRange(c,c)}catch(_){}const er=telErro(el.value),ok=el.value.replace(/\D/g,"").length>=10;el.style.borderColor=ok&&er?"var(--er)":ok?"var(--ok)":""});
+function mascDt(v,h){const n=String(v||"").replace(/\D/g,"").slice(0,h?12:8);let o=n.slice(0,2);
+ if(n.length>2)o+="/"+n.slice(2,4);if(n.length>4)o+="/"+n.slice(4,8);if(h&&n.length>8)o+=" "+n.slice(8,10);if(h&&n.length>10)o+=":"+n.slice(10,12);return o}
+function isoBr(iso,h){if(!iso)return "";const [dt,hr]=String(iso).split("T");const p=dt.split("-");if(p.length<3)return "";return `${p[2]}/${p[1]}/${p[0]}`+(h?" "+(hr||"").slice(0,5):"")}
+function brIso(v,h){const m=String(v||"").match(h?/^(\d{2})\/(\d{2})\/(\d{4}) (\d{2}):(\d{2})$/:/^(\d{2})\/(\d{2})\/(\d{4})$/);if(!m)return "";
+ const [_,dd,mm,aa,hh,mi]=m;const x=new Date(+aa,+mm-1,+dd);if(x.getDate()!==+dd||x.getMonth()!==+mm-1||+aa<1900||+aa>2100)return "";
+ if(h&&(+hh>23||+mi>59))return "";return `${aa}-${mm}-${dd}`+(h?`T${hh}:${mi}`:"")}
+function dtErro(el){const v=el.value.trim();if(!v)return "";const h=el.dataset.dt==="h";return brIso(v,h)?"":(h?"Data e hora inválidas. Use dd/mm/aaaa hh:mm, por exemplo 20/12/2026 19:30.":"Data inválida. Use dd/mm/aaaa, por exemplo 20/12/2026.")}
+function errosDt(raiz){for(const el of raiz.querySelectorAll("input[data-dt]")){const e=dtErro(el);if(e){el.style.borderColor="var(--er)";return e}}return ""}
+const val=el=>el.dataset&&el.dataset.dt?brIso(el.value.trim(),el.dataset.dt==="h"):el.value;
+function setVal(el,iso){if(el.dataset.dt){el.value=isoBr(iso,el.dataset.dt==="h");el.dispatchEvent(new Event("input",{bubbles:true}))}else el.value=iso}
+function campoDt(attr,iso,h){return `<div class="dtw"><input type="text" ${attr} data-dt="${h?"h":"d"}" inputmode="numeric" autocomplete="off" maxlength="${h?16:10}" placeholder="${h?"dd/mm/aaaa hh:mm":"dd/mm/aaaa"}" value="${esc(isoBr(iso,h))}">
+ <span class="dtb" title="Abrir calendário">📅<input type="${h?"datetime-local":"date"}" tabindex="-1" aria-label="Calendário" value="${esc(iso||"")}"></span></div>`}
+document.addEventListener("input",e=>{const el=e.target;if(el.matches&&el.matches("input[data-dt]")){const h=el.dataset.dt==="h";el.value=mascDt(el.value,h);
+  const full=el.value.length===(h?16:10);el.style.borderColor=full?(brIso(el.value,h)?"var(--ok)":"var(--er)"):"";const nat=el.parentNode.querySelector(".dtb input");if(nat)nat.value=brIso(el.value,h)||"";return}
+ if(el.matches&&el.matches(".dtb input")){const t=el.closest(".dtw").querySelector("input[data-dt]");setVal(t,el.value)}});
+document.addEventListener("change",e=>{const el=e.target;if(el.matches&&el.matches(".dtb input")){const t=el.closest(".dtw").querySelector("input[data-dt]");setVal(t,el.value)}});
 function toast(m){const t=document.createElement("div");t.className="toast";t.textContent=m;document.body.appendChild(t);setTimeout(()=>t.remove(),2200)}
 function linkDupla(x){return "https://estudos-ich.vercel.app/d/"+x.tok}
 function vencido(a){return a.prox&&new Date(a.prox)<now()&&["estudando","decisao","aceitou"].includes(a.sit)}
@@ -302,13 +319,13 @@ function painelAcomp(a){const s=SERIES[a.serie],h=histDe(a).map((e,i)=>({...e,i}
 function registrarEncontro(id){const a=S.alunos.find(x=>x.id===id);const s=SERIES[a.serie];document.querySelectorAll(".modal-bg").forEach(m=>m.remove());
  const m=document.createElement("div");m.className="modal-bg";
  m.innerHTML=`<div class="modal"><div class="hdr"><div><h1>Registrar encontro</h1><div class="sub">${esc(a.nome)} · ${esc(s.n)}</div></div><button class="ghost" data-x>Fechar</button></div>
- <div class="two"><div><label>Data</label><input data-e="d" type="date" value="${d(0)}"></div><div><label>Lição estudada (de ${s.t})</label><input data-e="l" type="number" min="1" max="${s.t}" value="${Math.min((a.lic||0)+1,s.t)}"></div></div>
+ <div class="two"><div><label>Data</label>${campoDt('data-e="d"',d(0),false)}</div><div><label>Lição estudada (de ${s.t})</label><input data-e="l" type="number" min="1" max="${s.t}" value="${Math.min((a.lic||0)+1,s.t)}"></div></div>
  <label>Como foi</label><select data-e="f"><option>Presencial</option><option>Online</option><option>Telefone / WhatsApp</option></select>
  <label>Observação</label><textarea data-e="n" rows="2" placeholder="Como foi o estudo, dúvidas, pedidos de oração"></textarea>
- <label>Próximo encontro</label><input data-e="p" type="datetime-local" value="${addD(d(0),7)}T19:30">
+ <label>Próximo encontro</label>${campoDt('data-e="p"',addD(d(0),7)+"T19:30",true)}
  <p class="muted" data-err style="color:var(--er)"></p><div class="foot"><button data-x>Cancelar</button><button class="pri" data-s>Salvar encontro</button></div></div>`;
  document.body.appendChild(m);m.addEventListener("click",e=>{const t=e.target;if(t===m||t.hasAttribute("data-x"))return m.remove();
-  if(t.hasAttribute("data-s")){const g=k=>m.querySelector(`[data-e=${k}]`).value;const n=Math.max(1,Math.min(+g("l")||1,s.t));
+  if(t.hasAttribute("data-s")){const g=k=>val(m.querySelector(`[data-e=${k}]`));const ed=errosDt(m);if(ed){m.querySelector("[data-err]").textContent=ed;return}const n=Math.max(1,Math.min(+g("l")||1,s.t));
    histDe(a);a.hist.push({d:g("d")||d(0),t:`Lição ${n} estudada · ${g("f")}`,n:g("n").trim()});a.lic=Math.max(a.lic||0,n);
    if(["lista","aceitou"].includes(a.sit)){a.sit="estudando";if(!a.ini)a.ini=g("d")||d(0)}a.novo=false;a.prox=g("p");
    if(n===s.t)a.hist.push({d:g("d")||d(0),t:`Série ${s.n} concluída`});
@@ -329,15 +346,15 @@ function editAluno(id){
  <label>Lição que vai usar</label><div>${Object.keys(SERIES).map(k=>`<button class="chip ${a.serie===k?"on":""}" data-serie="${k}">${SERIES[k].n} (${SERIES[k].t})</button>`).join("")}</div>
  ${["estudando","decisao","batizado","pausado"].includes(a.sit)?`<div class="two"><div><label>Lição atual (de ${s.t})</label>
   <div class="step"><button class="sm" data-l="-1">−</button><input data-f="lic" type="number" min="0" max="${s.t}" value="${a.lic}"><button class="sm" data-l="1">+</button></div></div>
-  <div><label>Início dos estudos</label><input data-f="ini" type="date" value="${esc(a.ini)}"></div></div>`:""}
- ${a.sit!=="batizado"?`<label>Próximo contato</label><input data-f="prox" type="datetime-local" value="${esc(a.prox)}">`:""}
+  <div><label>Início dos estudos</label>${campoDt('data-f="ini"',a.ini,false)}</div></div>`:""}
+ ${a.sit!=="batizado"?`<label>Próximo contato</label>${campoDt('data-f="prox"',a.prox,true)}`:""}
  ${a.sit==="batizado"?`<div class="two"><div><label>Ato</label><select data-f="ato">${ATOS.map(o=>`<option ${o===a.ato?"selected":""}>${o}</option>`).join("")}</select></div>
-  <div><label>Data</label><input data-f="bat" type="date" value="${esc(a.bat)}"></div></div>
+  <div><label>Data</label>${campoDt('data-f="bat"',a.bat,false)}</div></div>
   <label>Acompanhamento após o batismo</label><div>${[7,30,90].map((n,i)=>`<button class="chip ${a.pos[i]?"on":""}" data-pos="${i}">${a.pos[i]?"✓ ":""}${n} dias</button>`).join("")}</div>`:""}
  <label>Observações</label><textarea data-f="obs" rows="2" placeholder="Melhor horário, pedidos de oração…">${esc(a.obs)}</textarea>
  <p class="muted" data-err style="color:var(--er)"></p>
  <div class="foot">${!novo?`<button class="ghost" style="color:var(--er);margin-right:auto" data-del>Remover</button>`:""}<button data-x>Cancelar</button><button class="pri" data-save>Salvar</button></div></div>`;};
- const sync=()=>m.querySelectorAll("[data-f]").forEach(el=>{a[el.dataset.f]=el.dataset.f==="lic"?Math.max(0,Math.min(+el.value||0,SERIES[a.serie].t)):el.value});
+ const sync=()=>m.querySelectorAll("[data-f]").forEach(el=>{a[el.dataset.f]=el.dataset.f==="lic"?Math.max(0,Math.min(+el.value||0,SERIES[a.serie].t)):val(el)});
  draw();document.body.appendChild(m);
  m.addEventListener("click",e=>{const t=e.target;
   if(t===m||t.hasAttribute("data-x")){m.remove();return}
@@ -351,7 +368,7 @@ function editAluno(id){
   if(t.dataset.pos){sync();a.pos[+t.dataset.pos]=!a.pos[+t.dataset.pos];draw();return}
   if(t.hasAttribute("data-del")){ask("Remover "+a.nome+"?",()=>{S.alunos=S.alunos.filter(x=>x.id!==a.id);save();m.remove();render()},"Remover");return}
   if(t.hasAttribute("data-save")){sync();if(!a.nome.trim()){m.querySelector("[data-err]").textContent="Digite o nome.";return}
-   if(telErro(a.tel)){m.querySelector("[data-err]").textContent=telErro(a.tel);return}a.tel=fmtTel(a.tel);
+   if(telErro(a.tel)){m.querySelector("[data-err]").textContent=telErro(a.tel);return}{const ed=errosDt(m);if(ed){m.querySelector("[data-err]").textContent=ed;return}}a.tel=fmtTel(a.tel);
    const err=m.querySelector("[data-err]"),orig=S.alunos.find(x=>x.id===a.id);
    const rep_=S.alunos.find(b=>b.dupla===a.dupla&&mesmo(a,b));
    if(rep_){err.textContent=`${rep_.nome} já está cadastrado(a) nesta ${isC(dupla(a.dupla))?"classe":"dupla"}${dig(rep_.tel)&&dig(rep_.tel)===dig(a.tel)?" com o mesmo WhatsApp":""}. Abra o cadastro existente em vez de criar outro.`;return}
@@ -574,7 +591,7 @@ function formVisita(){return `<form id="fv" onsubmit="event.preventDefault();sal
  <label>Igreja visitada</label>${selIgr('name="igreja"',V.user?.igreja)}
  <label>Nome</label><input name="nome" placeholder="Nome da pessoa ou da família">
  <div class="two"><div><label>WhatsApp</label><input name="tel" inputmode="tel" data-tel maxlength="15" autocomplete="tel" placeholder="(19) 99999-9999"></div><div><label>Bairro</label><input name="bairro" placeholder="Jd. Amanda"></div></div>
- <div class="two"><div><label>Data da visita</label><input name="data" type="date" value="${d(0)}"></div><div><label>Veio antes?</label><select name="primeira"><option value="1">1ª vez</option><option value="0">Já veio antes</option></select></div></div>
+ <div class="two"><div><label>Data da visita</label>${campoDt('name="data"',d(0),false)}</div><div><label>Veio antes?</label><select name="primeira"><option value="1">1ª vez</option><option value="0">Já veio antes</option></select></div></div>
  <label>Como conheceu a igreja</label><select name="como">${COMO.map(c=>`<option>${c}</option>`).join("")}</select>
  <label>Quem convidou (se alguém)</label><input name="convidou" placeholder="Nome do membro">
  <label>Interesse</label><div>${INTER.map(i=>`<label class="chip" style="display:inline-flex;gap:5px;align-items:center;margin:2px 3px 2px 0;font-size:13px;color:var(--tx)"><input type="checkbox" name="inter" value="${i}" style="width:auto;margin:0">${i}</label>`).join("")}</div>
@@ -583,7 +600,7 @@ function formVisita(){return `<form id="fv" onsubmit="event.preventDefault();sal
  <p class="muted" data-err style="color:var(--er)"></p>
  <button class="pri" style="width:100%;margin-top:6px">Registrar visita</button></form>`}
 
-function salvarVisita(f){const g=n=>f.elements[n].value.trim();if(!g("nome")){f.querySelector("[data-err]").textContent="Digite o nome.";return}
+function salvarVisita(f){const g=n=>val(f.elements[n]).trim();{const ed=errosDt(f);if(ed){f.querySelector("[data-err]").textContent=ed;return}}if(!g("nome")){f.querySelector("[data-err]").textContent="Digite o nome.";return}
  if(telErro(g("tel"))){f.querySelector("[data-err]").textContent=telErro(g("tel"));return}
  S.visitas.push({id:uid(),nome:g("nome"),tel:fmtTel(g("tel")),bairro:g("bairro"),data:g("data")||d(0),primeira:g("primeira")==="1",como:g("como"),convidou:g("convidou"),
   inter:[...f.querySelectorAll("[name=inter]:checked")].map(x=>x.value),pedido:g("pedido"),autoriza:f.elements.autoriza.checked,status:"pendente",dupla:"",em:"",igreja:g("igreja"),por:V.view==="admin"?"Admin":"Recepção"});
@@ -658,7 +675,7 @@ async function w(ms,tk){const f=Date.now()+ms;while(Date.now()<f||DM.pausa){if(t
 function luz(el){if(!el)return;$$(".demo-hl").forEach(x=>x.classList.remove("demo-hl"));el.classList.add("demo-hl");el.scrollIntoView({block:"center",behavior:"smooth"})}
 async function digita(el,txt,tk){if(!el)return;luz(el);el.focus({preventScroll:true});el.value="";for(const c of txt){el.value+=c;el.dispatchEvent(new Event("input",{bubbles:true}));await w(45,tk)}el.blur();await w(350,tk)}
 async function toca(el,tk,ms){if(!el)return;luz(el);await w(ms||900,tk);el.click();await w(500,tk)}
-async function escolhe(el,val,tk){if(!el)return;luz(el);await w(700,tk);el.value=val;el.dispatchEvent(new Event("change",{bubbles:true}));await w(500,tk)}
+async function escolhe(el,v,tk){if(!el)return;luz(el);await w(700,tk);if(el.dataset.dt){await digita(el,isoBr(v,el.dataset.dt==="h").replace(/\D/g,""),tk);return}el.value=v;el.dispatchEvent(new Event("change",{bubbles:true}));await w(500,tk)}
 const btn=(txt,raiz)=>[...(raiz||document).querySelectorAll("button")].find(x=>x.innerText.trim().startsWith(txt));
 const demoAluno=n=>S.alunos.find(a=>a.demo&&a.nome===n);
 const master=()=>S.admins.find(a=>a.papel==="Admin master"),recep=()=>S.admins.find(a=>a.papel==="Recepção");

@@ -71,7 +71,7 @@ th{font-size:12px;color:var(--tx2);font-weight:500}
 .demo .t{font-size:12px;color:#b5d0ea;display:flex;justify-content:space-between}.demo p{margin:4px 0 8px;font-size:15px;line-height:1.4}
 .demo .pb{height:4px;background:#2f4458;border-radius:3px;overflow:hidden;margin-bottom:8px}.demo .pb i{display:block;height:4px;background:#85b7eb;width:0}
 .demo .ctl{display:flex;gap:6px;justify-content:space-between}.demo button{background:#2f4458;color:#fff;border-color:#40586f;padding:6px 10px;font-size:13px}
-body.demo-on{padding-bottom:170px}body.demo-on .fab{bottom:170px}body.demo-on .modal-bg{align-items:flex-start;padding-top:8px}body.demo-on .modal{max-height:calc(100vh - 200px);border-radius:18px}.demo button{white-space:nowrap}
+.demo-hl{outline:3px solid #f0a92e!important;outline-offset:2px;border-radius:8px;transition:outline .2s}body.demo-on .toast{bottom:auto;top:14px}body.demo-on{padding-bottom:170px}body.demo-on .fab{bottom:170px}body.demo-on .modal-bg{align-items:flex-start;padding-top:8px}body.demo-on .modal{max-height:calc(100vh - 200px);border-radius:18px}.demo button{white-space:nowrap}
 .toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:#2c2c2a;color:#fff;padding:9px 14px;border-radius:10px;font-size:13.5px;z-index:30}
 .link{font-family:ui-monospace,Menlo,monospace;font-size:12px;background:#f1efe8;padding:6px 8px;border-radius:8px;word-break:break-all}
 </style>
@@ -256,7 +256,7 @@ function lista(l,admin){if(!l.length)return `<p class="muted">Nenhum nome aqui.<
 function rowAluno(a,admin){
  const s=SERIES[a.serie];const act=["estudando","decisao"].includes(a.sit);
  const pb=a.lic?`<div style="display:flex;align-items:center;gap:8px;margin-top:4px"><div style="flex:1;height:5px;background:#ebe8e1;border-radius:3px"><div style="width:${Math.round(a.lic/s.t*100)}%;height:5px;background:${a.sit==="batizado"?"#3b6d11":"var(--ac)"};border-radius:3px"></div></div><span class="sub" style="white-space:nowrap">${a.lic}/${s.t}</span></div>`:"";
- const acts=[!admin&&act&&a.lic<s.t?`<button class="sm" onclick="maisLicao('${a.id}')">+1 lição</button>`:"",
+ const acts=[!admin&&act&&a.lic<s.t?`<button class="sm" onclick="maisLicao('${a.id}')">+ Encontro</button>`:"",
   a.tel?`<a class="sm" style="text-decoration:none;border:1px solid var(--bd);border-radius:var(--r);padding:5px 9px;font-size:13px;color:var(--ok)" target="_blank" href="https://wa.me/55${esc(a.tel.replace(/\D/g,""))}">WhatsApp</a>`:""].filter(Boolean).join("");
  return `<div class="row" style="display:block"><div style="cursor:pointer" onclick="editAluno('${a.id}')">
   <div style="display:flex;justify-content:space-between;gap:8px;align-items:center"><span class="nm">${esc(a.nome)}${a.novo?` <span class="chip" style="background:var(--ac);color:#fff;border-color:var(--ac)">Nova</span>`:""}</span>${V.filtro!=="todos"?sitChip(a.sit):`<span style="color:var(--tx3)">›</span>`}</div>
@@ -267,13 +267,52 @@ function rowAluno(a,admin){
   ${a.sit==="batizado"?`<div class="sub">${esc(a.ato||"Batismo")} em ${fmtD(a.bat)}</div>`:""}</div>
   ${acts?`<div style="display:flex;gap:6px;margin-top:8px">${acts}</div>`:""}</div>`}
 
-function maisLicao(id){const a=S.alunos.find(x=>x.id===id);a.lic=Math.min(a.lic+1,SERIES[a.serie].t);a.prox="";save();render();toast(`${a.nome}: lição ${a.lic}. Marque o próximo encontro.`);editAluno(id)}
+function maisLicao(id){registrarEncontro(id)}
+const addD=(s0,n)=>{const x=new Date(s0+"T12:00");x.setDate(x.getDate()+n);return x.getFullYear()+"-"+String(x.getMonth()+1).padStart(2,"0")+"-"+String(x.getDate()).padStart(2,"0")};
+const diasDe=s0=>Math.max(0,Math.round((new Date(d(0)+"T12:00")-new Date(s0+"T12:00"))/864e5));
+function histDe(a){if(a.hist)return a.hist;const h=[];
+ if(a.deleg)h.push({d:a.deleg,t:"Visita encaminhada pela recepção"});
+ if(a.aceitou)h.push({d:a.aceitou,t:"Aceitou conversar"});
+ if(a.ini&&a.lic){const fim=a.bat||d(0);const passo=Math.max(1,Math.min(7,Math.floor(Math.max(diasDe(a.ini)-1,0)/Math.max(a.lic,1))));
+  for(let k=1;k<=a.lic;k++){const dd=addD(a.ini,(k-1)*passo);h.push({d:dd>fim?fim:dd,t:`Lição ${k} estudada · Presencial`,n:k===1?"Primeiro estudo. Combinou o dia fixo da semana.":k===a.lic&&a.sit==="estudando"?"Boa participação, fez perguntas sobre a lição.":""})}}
+ if(a.sit==="decisao")h.push({d:d(-2),t:"Manifestou o desejo de ser batizado(a)"});
+ if(a.sit==="pausado")h.push({d:d(-10),t:"Estudos pausados",n:a.obs});
+ if(a.bat)h.push({d:a.bat,t:(a.ato||"Batismo")+" realizado"});
+ [7,30,90].forEach((n,i)=>{if(a.pos&&a.pos[i]&&a.bat)h.push({d:addD(a.bat,n),t:`Acompanhamento de ${n} dias feito`})});
+ a.hist=h;return h}
+function addHist(a,t,n,dd){histDe(a);a.hist.push({d:dd||d(0),t,n:n||""})}
+function painelAcomp(a){const s=SERIES[a.serie],h=histDe(a).map((e,i)=>({...e,i})).sort((x,y)=>y.d>x.d?1:y.d<x.d?-1:y.i-x.i);
+ const enc=h.filter(e=>/^Lição|^Encontro/.test(e.t));const ult=enc[0];
+ return `<div style="background:var(--acbg);border-radius:12px;padding:12px;margin:4px 0 6px">
+ <div style="display:flex;justify-content:space-between;align-items:center;gap:8px"><div class="nm" style="color:var(--ac)">Acompanhamento</div><button class="sm pri" data-enc>+ Registrar encontro</button></div>
+ <div class="sub" style="margin-top:4px">${esc(s.n)} · lição ${a.lic} de ${s.t}</div>
+ <div style="height:8px;background:#fff;border-radius:5px;margin:6px 0"><div style="width:${Math.round(a.lic/s.t*100)}%;height:8px;background:var(--ac);border-radius:5px"></div></div>
+ <div class="grid" style="grid-template-columns:repeat(3,minmax(0,1fr));gap:6px">
+  <div class="met" style="padding:6px 8px"><div class="l">Início</div><div style="font-weight:600">${a.ini?fmtD(a.ini):"—"}</div></div>
+  <div class="met" style="padding:6px 8px"><div class="l">Último encontro</div><div style="font-weight:600">${ult?fmtD(ult.d)+` <span class="sub">(${diasDe(ult.d)?diasDe(ult.d)+"d":"hoje"})</span>`:"—"}</div></div>
+  <div class="met" style="padding:6px 8px"><div class="l">Encontros</div><div style="font-weight:600">${enc.length}</div></div></div>
+ <div style="margin-top:10px;max-height:220px;overflow:auto">${h.map(e=>`<div style="display:flex;gap:10px;padding:6px 0;border-top:1px solid #d6e3f0"><div class="sub" style="min-width:42px">${fmtD(e.d)}</div><div><div style="font-size:13.5px">${esc(e.t)}</div>${e.n?`<div class="sub">${esc(e.n)}</div>`:""}</div></div>`).join("")||`<p class="sub">Nenhum registro ainda.</p>`}</div></div>`}
+function registrarEncontro(id){const a=S.alunos.find(x=>x.id===id);const s=SERIES[a.serie];document.querySelectorAll(".modal-bg").forEach(m=>m.remove());
+ const m=document.createElement("div");m.className="modal-bg";
+ m.innerHTML=`<div class="modal"><div class="hdr"><div><h1>Registrar encontro</h1><div class="sub">${esc(a.nome)} · ${esc(s.n)}</div></div><button class="ghost" data-x>Fechar</button></div>
+ <div class="two"><div><label>Data</label><input data-e="d" type="date" value="${d(0)}"></div><div><label>Lição estudada (de ${s.t})</label><input data-e="l" type="number" min="1" max="${s.t}" value="${Math.min((a.lic||0)+1,s.t)}"></div></div>
+ <label>Como foi</label><select data-e="f"><option>Presencial</option><option>Online</option><option>Telefone / WhatsApp</option></select>
+ <label>Observação</label><textarea data-e="n" rows="2" placeholder="Como foi o estudo, dúvidas, pedidos de oração"></textarea>
+ <label>Próximo encontro</label><input data-e="p" type="datetime-local" value="${addD(d(0),7)}T19:30">
+ <p class="muted" data-err style="color:var(--er)"></p><div class="foot"><button data-x>Cancelar</button><button class="pri" data-s>Salvar encontro</button></div></div>`;
+ document.body.appendChild(m);m.addEventListener("click",e=>{const t=e.target;if(t===m||t.hasAttribute("data-x"))return m.remove();
+  if(t.hasAttribute("data-s")){const g=k=>m.querySelector(`[data-e=${k}]`).value;const n=Math.max(1,Math.min(+g("l")||1,s.t));
+   histDe(a);a.hist.push({d:g("d")||d(0),t:`Lição ${n} estudada · ${g("f")}`,n:g("n").trim()});a.lic=Math.max(a.lic||0,n);
+   if(["lista","aceitou"].includes(a.sit)){a.sit="estudando";if(!a.ini)a.ini=g("d")||d(0)}a.novo=false;a.prox=g("p");
+   if(n===s.t)a.hist.push({d:g("d")||d(0),t:`Série ${s.n} concluída`});
+   save();m.remove();render();toast(n===s.t?"Série concluída. Converse sobre a decisão.":`Encontro salvo. Próximo: ${fmtDT(a.prox)}`);editAluno(id)}})}
 
 function editAluno(id){
  const novo=!id;const a=novo?{id:uid(),dupla:V.view==="admin"?(S.duplas[0]?.id):V.dupla,nome:"",tel:"",bairro:"",origem:"Amigo",sit:"lista",serie:"biblia",lic:0,prox:"",ini:"",aceitou:"",bat:"",ato:"",pos:[false,false,false],obs:""}:JSON.parse(JSON.stringify(S.alunos.find(x=>x.id===id)));
  const m=document.createElement("div");m.className="modal-bg";
  const draw=()=>{const s=SERIES[a.serie];m.innerHTML=`<div class="modal">
- <div class="hdr"><h1>${novo?"Novo nome":"Editar"}</h1><button class="ghost" data-x>Fechar</button></div>
+ <div class="hdr"><h1>${novo?"Novo nome":esc(a.nome)}</h1><button class="ghost" data-x>Fechar</button></div>
+ ${!novo?painelAcomp(a)+`<div class="nm" style="margin-top:12px">Dados do aluno</div>`:""}
  ${V.view==="admin"?`<label>Dupla ou classe</label><select data-f="dupla">${S.duplas.filter(x=>!x.fim||x.id===a.dupla).map(x=>`<option value="${x.id}" ${x.id===a.dupla?"selected":""}>${esc(nomeDupla(x))}</option>`).join("")}</select>`:""}
  <label>Nome</label><input data-f="nome" value="${esc(a.nome)}" placeholder="Maria Oliveira">
  <div class="two"><div><label>WhatsApp</label><input data-f="tel" inputmode="tel" value="${esc(a.tel)}" placeholder="19 99999-9999"></div>
@@ -295,6 +334,7 @@ function editAluno(id){
  draw();document.body.appendChild(m);
  m.addEventListener("click",e=>{const t=e.target;
   if(t===m||t.hasAttribute("data-x")){m.remove();return}
+  if(t.hasAttribute("data-enc")){m.remove();registrarEncontro(a.id);return}
   if(t.dataset.sit){sync();const ant=a.sit;a.sit=t.dataset.sit;
    if(a.sit==="aceitou"&&!a.aceitou)a.aceitou=d(0);
    if(["estudando","decisao"].includes(a.sit)&&!a.ini){a.ini=d(0);if(!a.lic)a.lic=1}
@@ -309,6 +349,12 @@ function editAluno(id){
    if(rep_){err.textContent=`${rep_.nome} já está cadastrado(a) nesta ${isC(dupla(a.dupla))?"classe":"dupla"}${dig(rep_.tel)&&dig(rep_.tel)===dig(a.tel)?" com o mesmo WhatsApp":""}. Abra o cadastro existente em vez de criar outro.`;return}
    const o=outros(a),mudou=!orig||norm(orig.nome)!==norm(a.nome)||dig(orig.tel)!==dig(a.tel)||orig.dupla!==a.dupla;
    if(o.length&&mudou&&!m._ok){ask(`${a.nome} já é atendido(a) por ${ondeTxt(o)}. Cadastrar mesmo assim? Os dois lados vão ver o aviso para combinar o acompanhamento.`,()=>{m._ok=true;m.querySelector("[data-save]").click()},"Cadastrar mesmo assim");return}
+   if(orig)histDe(orig);a.hist=orig?orig.hist.slice():[];
+   if(!orig)addHist(a,"Cadastrado(a) · "+SIT[a.sit],a.obs);
+   else{if(orig.sit!==a.sit)addHist(a,a.sit==="batizado"?(a.ato||"Batismo")+" realizado":"Situação: "+SIT[a.sit],"",a.sit==="batizado"?a.bat:"");
+    if(orig.lic!==a.lic)addHist(a,"Lição atual ajustada para "+a.lic);
+    if(orig.prox!==a.prox&&a.prox)addHist(a,"Encontro marcado para "+fmtDT(a.prox));
+    [0,1,2].forEach(i=>{if(a.pos[i]&&!orig.pos[i])addHist(a,`Acompanhamento de ${[7,30,90][i]} dias feito`)})}
    if(V.view==="dupla")a.novo=false;const i=S.alunos.findIndex(x=>x.id===a.id);if(i<0)S.alunos.push(a);else S.alunos[i]=a;save();m.remove();render();toast("Salvo")}});
 }
 
@@ -502,7 +548,7 @@ function aVisitas(){const pend=S.visitas.filter(v=>v.status==="pendente"),out=S.
 
 function delegar(id){const v=S.visitas.find(x=>x.id===id);const dp=document.getElementById("sd-"+id).value,se=document.getElementById("ss-"+id).value;
  const go_=()=>{const obs=[v.inter.length?"Interesse: "+v.inter.join(", "):"",v.pedido?"Pedido: "+v.pedido:"",v.convidou?"Convidado por "+v.convidou:""].filter(Boolean).join(". ");
-  S.alunos.push({id:uid(),deleg:d(0),dupla:dp,nome:v.nome,tel:v.tel,bairro:v.bairro,origem:"Visita (recepção)",sit:"lista",serie:se,lic:0,prox:"",ini:"",aceitou:"",bat:"",ato:"",pos:[false,false,false],obs:"Visitou em "+fmtD(v.data)+". "+obs,novo:true,visita:v.id});
+  S.alunos.push({id:uid(),deleg:d(0),hist:[{d:v.data,t:"Visitou a igreja · "+curto(igrDe(v))},{d:d(0),t:"Encaminhado(a) pela coordenação a "+titEq(dupla(dp))}],dupla:dp,nome:v.nome,tel:v.tel,bairro:v.bairro,origem:"Visita (recepção)",sit:"lista",serie:se,lic:0,prox:"",ini:"",aceitou:"",bat:"",ato:"",pos:[false,false,false],obs:"Visitou em "+fmtD(v.data)+". "+obs,novo:true,visita:v.id});
   v.status="delegada";v.dupla=dp;v.em=d(0);save();render();toast(`${v.nome} enviada para ${titEq(dupla(dp))}`)};
  const tmp={id:"tmp",dupla:dp,nome:v.nome,tel:v.tel};const jaAqui=S.alunos.find(b=>b.dupla===dp&&mesmo(tmp,b));
  if(jaAqui)return ask(`${v.nome} já está na lista de ${titEq(dupla(dp))}. Escolha outra dupla ou classe, ou arquive a visita.`);
@@ -595,34 +641,69 @@ $("#pDupla").onchange=e=>{V.dupla=e.target.value;render()};
 $("#pReset").onclick=()=>ask("Apagar as edições e voltar aos dados de exemplo?",()=>{DB=novoDB();S=cur().dados;migrar();V.user=null;V.igr="";save();go("login-dupla")},"Restaurar");
 const h=location.hash.match(/d=([\w]+)/);if(h){const x=S.duplas.find(d=>d.tok===h[1]);if(x){V.dupla=x.id;V.view="login-dupla"}}
 render();
+const LER=10000;let DM={i:0,on:false,pausa:false,t:null,box:null,tok:0,fase:""};
+class Parou extends Error{}
+const $$=q=>[...document.querySelectorAll(q)];
+async function w(ms,tk){const f=Date.now()+ms;while(Date.now()<f||DM.pausa){if(tk!==DM.tok)throw new Parou();await new Promise(r=>setTimeout(r,80))}if(tk!==DM.tok)throw new Parou()}
+function luz(el){if(!el)return;$$(".demo-hl").forEach(x=>x.classList.remove("demo-hl"));el.classList.add("demo-hl");el.scrollIntoView({block:"center",behavior:"smooth"})}
+async function digita(el,txt,tk){if(!el)return;luz(el);el.focus({preventScroll:true});el.value="";for(const c of txt){el.value+=c;el.dispatchEvent(new Event("input",{bubbles:true}));await w(45,tk)}el.blur();await w(350,tk)}
+async function toca(el,tk,ms){if(!el)return;luz(el);await w(ms||900,tk);el.click();await w(500,tk)}
+async function escolhe(el,val,tk){if(!el)return;luz(el);await w(700,tk);el.value=val;el.dispatchEvent(new Event("change",{bubbles:true}));await w(500,tk)}
+const btn=(txt,raiz)=>[...(raiz||document).querySelectorAll("button")].find(x=>x.innerText.trim().startsWith(txt));
+const demoAluno=n=>S.alunos.find(a=>a.demo&&a.nome===n);
+const master=()=>S.admins.find(a=>a.papel==="Admin master"),recep=()=>S.admins.find(a=>a.papel==="Recepção");
+function limparDemo(){S.alunos=S.alunos.filter(a=>!a.demo);S.visitas=S.visitas.filter(v=>!v.demo);save()}
+function marcar(lista,cond){lista.filter(cond).forEach(x=>x.demo=true);save()}
 const DEMO=[
- ["Entrada pelo link","A dupla missionária recebe um link pessoal no WhatsApp e entra sem senha. O link fica salvo no celular.",()=>{V.dupla="d1";go("login-dupla")}],
- ["Tela da dupla","A dupla vê só os próprios alunos, a meta de 4 estudando e 8 nomes, e avisos de atraso, de retorno em 48h e de aluno atendido em outro lugar.",()=>{V.dupla="d1";go("dupla")}],
- ["Filtros rápidos","Os botões de cima filtram a lista. Aqui, só os contatos atrasados.",()=>{V.dupla="d1";go("dupla");V.filtro="atrasado";render()}],
- ["Cadastrar aluno","No cadastro: nome, WhatsApp, de onde veio o contato, situação, a série de lições (A Bíblia ensina, Jesus o restaurador da vida ou Ensinos de Jesus) e o próximo contato.",()=>{V.dupla="d1";go("dupla");editAluno(null)}],
- ["Aluno repetido","O app não deixa cadastrar duas vezes a mesma pessoa na mesma dupla. Em outra dupla ou classe, ele só avisa.",()=>{V.dupla="d1";go("dupla");editAluno(null);const m=document.querySelector(".modal-bg");m.querySelector("[data-f=nome]").value="João Silva";m.querySelector("[data-save]").click();const md=m.querySelector(".modal");md.scrollTop=md.scrollHeight}],
- ["Classe bíblica","O instrutor de classe bíblica entra do mesmo jeito, pelo link, e a classe não tem limite de alunos.",()=>{V.dupla="c1";go("dupla")}],
- ["Login","Admins e recepção entram com e-mail e senha. Cada pessoa recebe um link para criar a própria senha.",()=>go("login-admin")],
- ["Recepção","A recepção registra as visitas da igreja: interesse, pedido de oração e se autorizou o contato.",()=>{V.user=S.admins.find(a=>a.papel==="Recepção")||null;go("recepcao")}],
- ["Painel do admin","O painel mostra as metas do trimestre (20, 40 e 60 estudos) e os batismos, com filtro por igreja do distrito.",()=>{V.user=S.admins.find(a=>a.papel==="Admin master")||null;V.tab="painel";go("admin")}],
- ["Gráficos","Gráficos com os alunos de cada dupla e classe, por situação, e por série de lições. Tocar numa barra abre a lista.",()=>{V.tab="painel";go("admin");setTimeout(()=>[...document.querySelectorAll(".card")].find(c=>/Alunos por dupla/.test(c.innerText))?.scrollIntoView({behavior:"smooth"}),80)}],
- ["Sem retorno","Quem está sem retorno há mais de 48h, separado por responsável, com o botão de cobrar no WhatsApp.",()=>{V.tab="painel";go("admin");verMet("s48")}],
- ["Visitas","As visitas da recepção chegam aqui. O admin escolhe a dupla ou classe e delega.",()=>{V.tab="visitas";go("admin")}],
- ["Duplas e classes","Cadastro de duplas e classes, link de cada uma, importação por planilha e o botão de finalizar.",()=>{V.tab="duplas";go("admin")}],
- ["Relatório mensal","Resumo por dupla e classe para a reunião mensal, com exportação para planilha.",()=>{V.tab="relatorio";go("admin")}],
- ["Admins","Só o pastor (admin master) cadastra admins e a recepção.",()=>{V.tab="admins";go("admin")}],
- ["Distrito","Só o pastor vê esta aba: igrejas do distrito e a mudança de distrito, que arquiva os dados antigos sem apagar.",()=>{V.tab="distrito";go("admin")}]];
-let DM={i:0,on:false,pausa:false,t:null,box:null,ini:0};const DUR=7000;
+ ["Entrada pelo link","A dupla missionária recebe um link pessoal no WhatsApp e entra sem senha. O link fica salvo no celular.",async tk=>{limparDemo();V.dupla="d1";go("login-dupla");await w(2500,tk);await toca(btn("Entrar",$("#app")),tk)}],
+ ["Tela da dupla","A dupla vê só os próprios alunos, a meta de 4 estudando e 8 nomes, e os avisos: contato atrasado, sem retorno em 48h e aluno atendido também em outro lugar.",async tk=>{V.dupla="d1";if(V.view!=="dupla")go("dupla");await w(1500,tk);luz($(".grid"))}],
+ ["Cadastrando um aluno","Vamos cadastrar a Maria: nome, WhatsApp, bairro, de onde veio o contato, a situação, a série de lições e o dia do próximo contato.",async tk=>{V.dupla="d1";go("dupla");await w(1200,tk);await toca(btn("+ Novo nome"),tk);const m=$(".modal-bg");
+  await digita(m.querySelector("[data-f=nome]"),"Maria Oliveira",tk);await digita(m.querySelector("[data-f=tel]"),"19 98877-6655",tk);await digita(m.querySelector("[data-f=bairro]"),"Jd. Amanda",tk);
+  await escolhe(m.querySelector("[data-f=origem]"),"Vizinho",tk);await toca(m.querySelector('[data-sit="aceitou"]'),tk);await toca(m.querySelector('[data-serie="restaurador"]'),tk);
+  await escolhe(m.querySelector("[data-f=prox]"),addD(d(0),2)+"T19:30",tk);await digita(m.querySelector("[data-f=obs]"),"Prefere estudar à noite, depois das 19h.",tk);
+  await toca(m.querySelector("[data-save]"),tk);marcar(S.alunos,a=>a.nome==="Maria Oliveira"&&a.dupla==="d1");render();await w(600,tk);luz([...$$(".row")].find(r=>/Maria Oliveira/.test(r.innerText)))}],
+ ["Primeiro estudo","Depois do encontro, a dupla toca em “+ Encontro”: data, lição estudada, como foi e uma observação. O próximo encontro já fica marcado.",async tk=>{const a=demoAluno("Maria Oliveira");if(!a)return;V.dupla="d1";go("dupla");await w(800,tk);
+  const r=[...$$(".row")].find(r=>/Maria Oliveira/.test(r.innerText));const b=r&&btn("+ Encontro",r);if(b)await toca(b,tk);else{luz(r);await w(900,tk);editAluno(a.id);await w(1200,tk);await toca($(".modal [data-enc]"),tk)}const m=$(".modal-bg");
+  await digita(m.querySelector("[data-e=n]"),"Gostou muito do estudo. Pediu oração pela família.",tk);await toca(m.querySelector("[data-s]"),tk);await w(800,tk);luz($(".modal [data-enc]")?.closest("div[style]"))}],
+ ["Detalhes do acompanhamento","Ao abrir o aluno aparece o acompanhamento: série, lição atual, barra de progresso, início, último encontro, total de encontros e o histórico com cada registro.",async tk=>{const a=demoAluno("Maria Oliveira");if(!a)return;
+  a.hist.forEach(e=>{if(/^Lição 1/.test(e.t))e.d=d(-7);if(/^Cadastrado/.test(e.t))e.d=d(-9)});a.ini=d(-7);save();if(!$(".modal-bg"))editAluno(a.id);await w(1500,tk);
+  await toca($(".modal [data-enc]"),tk);const m=$(".modal-bg");await escolhe(m.querySelector("[data-e=f]"),"Online",tk);
+  await digita(m.querySelector("[data-e=n]"),"Estudou pelo vídeo. Fez perguntas sobre o sábado.",tk);await toca(m.querySelector("[data-s]"),tk);await w(700,tk);luz($(".modal [data-enc]")?.closest("div[style]"))}],
+ ["Aluno repetido","Se alguém tentar cadastrar a Maria de novo na mesma dupla, o app bloqueia. Em outra dupla ou classe, ele avisa para combinarem.",async tk=>{V.dupla="d1";go("dupla");await w(800,tk);await toca(btn("+ Novo nome"),tk);const m=$(".modal-bg");
+  await digita(m.querySelector("[data-f=nome]"),"Maria Oliveira",tk);await toca(m.querySelector("[data-save]"),tk);luz(m.querySelector("[data-err]"))}],
+ ["Classe bíblica","O instrutor de classe bíblica entra do mesmo jeito, pelo link, e a classe não tem limite de alunos.",async tk=>{V.dupla="c1";go("dupla");await w(1500,tk);luz($(".grid"))}],
+ ["Login da recepção","Admins e recepção entram com e-mail e senha. Cada pessoa recebe um link para criar a própria senha.",async tk=>{V.loginEmail="";go("login-admin");await w(1000,tk);
+  await digita($("[name=email]"),recep().email,tk);await toca(btn("Entrar",$("#app")),tk)}],
+ ["Recepção registra uma visita","A recepção cadastra quem visitou a igreja: interesse, pedido de oração e se autorizou o contato.",async tk=>{if(V.view!=="recepcao"){V.user=recep();go("recepcao")}await w(800,tk);const f=$("#fv");
+  await digita(f.elements.nome,"Carlos Mendes",tk);await digita(f.elements.tel,"19 99123-4567",tk);await digita(f.elements.bairro,"Jd. Rosolém",tk);
+  await escolhe(f.elements.como,"Convite de um membro",tk);await digita(f.elements.convidou,"Ana Paula",tk);
+  await toca(f.querySelector('[name=inter][value="Estudo bíblico"]'),tk,600);await digita(f.elements.pedido,"Pela saúde da esposa.",tk);
+  await toca(f.querySelector("button.pri"),tk);marcar(S.visitas,v=>v.nome==="Carlos Mendes");render();await w(500,tk);luz([...$$(".row")].find(r=>/Carlos Mendes/.test(r.innerText)))}],
+ ["Login do pastor","O pastor entra com o e-mail dele e abre o painel.",async tk=>{V.loginEmail="";go("login-admin");await w(800,tk);await digita($("[name=email]"),master().email,tk);await toca(btn("Entrar",$("#app")),tk)}],
+ ["Delegar a visita","Em Visitas, o admin escolhe a dupla ou a classe e a série. O Carlos entra na lista da dupla com o aviso de visita nova.",async tk=>{V.user=master();V.tab="visitas";go("admin");await w(1000,tk);
+  const v=S.visitas.find(x=>x.demo&&x.status==="pendente");if(!v)return;await escolhe($("#sd-"+v.id),"d1",tk);await escolhe($("#ss-"+v.id),"biblia",tk);
+  await toca(btn("Delegar",[...$$(".row")].find(r=>/Carlos Mendes/.test(r.innerText))),tk);marcar(S.alunos,a=>a.nome==="Carlos Mendes"&&a.visita===v.id);render();await w(500,tk);luz([...$$(".row")].find(r=>/Carlos Mendes/.test(r.innerText)))}],
+ ["A dupla recebe o aviso","No celular da dupla aparece o aviso de visita nova, com o interesse e o pedido de oração.",async tk=>{V.dupla="d1";go("dupla");await w(1200,tk);luz([...$$(".row")].find(r=>/Carlos Mendes/.test(r.innerText))||$(".grid"))}],
+ ["Painel do admin","O painel mostra as metas do trimestre (20, 40 e 60 estudos) e os batismos, com filtro por igreja do distrito.",async tk=>{V.user=master();V.tab="painel";go("admin");await w(1200,tk)}],
+ ["Gráficos","Gráficos com os alunos de cada dupla e classe, por situação, e por série de lições. Tocar numa barra abre a lista.",async tk=>{V.tab="painel";go("admin");await w(800,tk);luz([...$$(".card")].find(c=>/Alunos por dupla/.test(c.innerText)))}],
+ ["Sem retorno","Quem está sem retorno há mais de 48h, separado por responsável, com o botão de cobrar no WhatsApp.",async tk=>{V.tab="painel";go("admin");await w(800,tk);verMet("s48")}],
+ ["Duplas e classes","Cadastro de duplas e classes, link de cada uma, importação por planilha e o botão de finalizar.",async tk=>{V.tab="duplas";go("admin");await w(1000,tk)}],
+ ["Relatório mensal","Resumo por dupla e classe para a reunião mensal, com exportação para planilha.",async tk=>{V.tab="relatorio";go("admin");await w(1000,tk)}],
+ ["Admins","Só o pastor (admin master) cadastra admins e a recepção.",async tk=>{V.tab="admins";go("admin");await w(1000,tk)}],
+ ["Distrito","Só o pastor vê esta aba: igrejas do distrito e a mudança de distrito, que arquiva os dados antigos sem apagar.",async tk=>{V.tab="distrito";go("admin");await w(1000,tk)}]];
 function demoIniciar(i){DM.on=true;DM.pausa=false;document.body.classList.add("demo-on");if(!DM.box){DM.box=document.createElement("div");DM.box.className="demo";document.body.appendChild(DM.box);
- DM.box.addEventListener("click",e=>{const a=e.target.dataset.a;if(a==="prev")demoIr(DM.i-1);if(a==="next")demoIr(DM.i+1);if(a==="pause"){DM.pausa=!DM.pausa;demoDraw();demoTimer()}if(a==="close")demoFim()})}
+ DM.box.addEventListener("click",e=>{const a=e.target.dataset.a;if(a==="prev")demoIr(DM.i-1);if(a==="next")demoIr(DM.i+1);if(a==="pause"){DM.pausa=!DM.pausa;demoDraw();demoBar()}if(a==="close")demoFim()})}
  demoIr(i||0)}
-function demoIr(i){const n=DEMO.length;DM.i=(i+n)%n;document.querySelectorAll(".modal-bg").forEach(m=>m.remove());const s0=save;try{DEMO[DM.i][2]()}catch(e){}scrollTo&&DM.i!==9&&scrollTo(0,0);demoDraw();demoTimer()}
-function demoDraw(){const [t,txt]=DEMO[DM.i];DM.box.innerHTML=`<div class="t"><span>Passo ${DM.i+1} de ${DEMO.length} · ${esc(t)}</span><span>${DM.pausa?"Pausado":"Avança sozinho"}</span></div><p>${esc(txt)}</p><div class="pb"><i></i></div>
+async function demoIr(i){const n=DEMO.length;DM.i=(i+n)%n;const tk=++DM.tok;clearTimeout(DM.t);$$(".modal-bg").forEach(m=>m.remove());$$(".demo-hl").forEach(x=>x.classList.remove("demo-hl"));
+ DM.fase="faz";demoDraw();demoBar();
+ try{await DEMO[DM.i][2](tk);if(tk!==DM.tok)return;DM.fase="ler";demoDraw();demoBar();await w(LER,tk);demoIr(DM.i+1)}
+ catch(e){if(!(e instanceof Parou)){console.error(e);if(tk===DM.tok){await new Promise(r=>setTimeout(r,LER));if(tk===DM.tok)demoIr(DM.i+1)}}}}
+function demoDraw(){if(!DM.box)return;const [t,txt]=DEMO[DM.i];DM.box.innerHTML=`<div class="t"><span>Passo ${DM.i+1} de ${DEMO.length} · ${esc(t)}</span><span>${DM.pausa?"Pausado":DM.fase==="faz"?"Mostrando…":"Avança sozinho"}</span></div><p>${esc(txt)}</p><div class="pb"><i></i></div>
  <div class="ctl"><div style="display:flex;gap:6px"><button data-a="prev" title="Passo anterior">‹ Voltar</button><button data-a="pause">${DM.pausa?"▶ Seguir":"⏸ Pausar"}</button><button data-a="next" title="Próximo passo">Avançar ›</button></div><button data-a="close">Sair</button></div>`}
-function demoTimer(){clearTimeout(DM.t);const bar=DM.box.querySelector(".pb i");if(DM.pausa){bar.style.transition="none";bar.style.width="0";return}
- bar.style.transition="none";bar.style.width="0";requestAnimationFrame(()=>requestAnimationFrame(()=>{bar.style.transition=`width ${DUR}ms linear`;bar.style.width="100%"}));DM.t=setTimeout(()=>demoIr(DM.i+1),DUR)}
-function demoFim(){clearTimeout(DM.t);DM.on=false;DM.box?.remove();DM.box=null;document.body.classList.remove("demo-on");document.querySelectorAll(".modal-bg").forEach(m=>m.remove())}
-document.addEventListener("click",e=>{if(DM.on&&!DM.pausa&&e.isTrusted&&!e.target.closest(".demo")&&!e.target.closest(".proto")){DM.pausa=true;demoDraw();demoTimer()}},true);
+function demoBar(){const bar=DM.box?.querySelector(".pb i");if(!bar)return;bar.style.transition="none";bar.style.width="0";if(DM.pausa||DM.fase!=="ler")return;
+ requestAnimationFrame(()=>requestAnimationFrame(()=>{bar.style.transition=`width ${LER}ms linear`;bar.style.width="100%"}))}
+function demoFim(){DM.tok++;clearTimeout(DM.t);DM.on=false;DM.pausa=false;DM.box?.remove();DM.box=null;document.body.classList.remove("demo-on");$$(".demo-hl").forEach(x=>x.classList.remove("demo-hl"))}
+document.addEventListener("click",e=>{if(DM.on&&!DM.pausa&&e.isTrusted&&!e.target.closest(".demo")&&!e.target.closest(".proto")){DM.pausa=true;demoDraw();demoBar()}},true);
 document.querySelectorAll(".proto [data-v]").forEach(b=>b.addEventListener("click",()=>{if(DM.on)demoFim()}));
 if(!h)demoIniciar(0);
 </script>

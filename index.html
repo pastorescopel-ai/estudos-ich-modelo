@@ -1,0 +1,594 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Estudos bíblicos 2027 · Igreja Central de Hortolândia</title>
+<meta name="claude:search" content="Protótipo clicável de um app de acompanhamento de estudos bíblicos da Igreja Central de Hortolândia. A recepção entra com e-mail e senha e registra visitas, os admins delegam cada visita a uma dupla, e as duplas missionárias e os instrutores de classe bíblica cadastram alunos, com aviso de aluno repetido, escolhem a série de lições e marcam o próximo contato; o painel do admin mostra as metas de cada trimestre, as duplas, os links de acesso e o relatório mensal. Telas de celular em tons de azul sobre fundo claro, com dados de exemplo.">
+<style>
+:root{--bg:#f4f2ee;--card:#fff;--tx:#1c1b19;--tx2:#5f5e5a;--tx3:#8a8983;--bd:#e3e0d8;--ac:#1f4e79;--acbg:#e6eef7;--ok:#2f6b1e;--okbg:#e9f3de;--wa:#8a5a06;--wabg:#faeeda;--er:#a32d2d;--erbg:#fcebeb;--r:10px}
+*{box-sizing:border-box}
+body{margin:0;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;background:var(--bg);color:var(--tx);font-size:15px;line-height:1.45}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer;border:1px solid var(--bd);background:var(--card);border-radius:var(--r);padding:9px 12px}
+button.pri{background:var(--ac);color:#fff;border-color:var(--ac)}
+button.sm{padding:5px 9px;font-size:13px}
+button.ghost{border-color:transparent;background:transparent}
+input,select,textarea{width:100%;border:1px solid var(--bd);border-radius:var(--r);padding:9px 10px;background:#fff}
+label{display:block;font-size:12px;color:var(--tx2);margin:10px 0 4px}
+.proto{background:#2c2c2a;color:#fff;font-size:12px;display:flex;gap:6px;align-items:center;padding:6px 10px;flex-wrap:wrap}
+.proto b{font-weight:600;margin-right:4px}
+.proto button{background:#444441;color:#fff;border-color:#5f5e5a;padding:4px 9px;font-size:12px}
+.proto button.on{background:#fff;color:#1c1b19}
+.wrap{max-width:980px;margin:0 auto;padding:14px}
+.phone{max-width:430px;margin:0 auto}
+.hdr{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:4px 0 12px}
+.hdr h1{font-size:19px;margin:0;font-weight:600}
+.sub{font-size:12.5px;color:var(--tx2)}
+.card{background:var(--card);border:1px solid var(--bd);border-radius:14px;padding:14px;margin-bottom:12px}
+.grid{display:grid;gap:10px;grid-template-columns:repeat(auto-fit,minmax(140px,1fr))}
+.met{background:var(--card);border:1px solid var(--bd);border-radius:12px;padding:10px 12px}
+.met .l{font-size:12px;color:var(--tx2)}.met .v{font-size:22px;font-weight:600}
+.chip{display:inline-block;padding:3px 9px;border-radius:999px;font-size:12px;border:1px solid var(--bd);background:#fff;margin:2px 3px 2px 0;white-space:nowrap}
+.chip.on{background:var(--acbg);color:var(--ac);border-color:#b5d0ea}
+button.chip{cursor:pointer}
+.s-lista{background:#f1efe8;color:#444441}.s-aceitou{background:var(--wabg);color:var(--wa)}.s-estudando{background:var(--acbg);color:var(--ac)}.s-decisao{background:#eeedfe;color:#3c3489}.s-batizado{background:var(--okbg);color:var(--ok)}.s-pausado{background:#f1efe8;color:var(--tx3)}
+.row{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 0;border-top:1px solid var(--bd)}
+.row:first-child{border-top:0}
+.nm{font-weight:600}
+.alert{border-radius:12px;padding:10px 12px;margin-bottom:10px;font-size:13.5px}
+.alert.er{background:var(--erbg);color:var(--er)}.alert.wa{background:var(--wabg);color:var(--wa)}.alert.ok{background:var(--okbg);color:var(--ok)}
+.bar{height:10px;background:#ebe8e1;border-radius:6px;position:relative;overflow:visible;margin:6px 0 18px}
+.bar>i{display:block;height:10px;border-radius:6px;background:var(--ac)}
+.bar.ok>i{background:#3b6d11}
+.mk{position:absolute;top:-3px;width:2px;height:16px;background:#888780}
+.mk span{position:absolute;top:17px;left:-14px;font-size:10.5px;color:var(--tx3);white-space:nowrap}
+.tabs{display:flex;gap:4px;overflow-x:auto;margin-bottom:12px;border-bottom:1px solid var(--bd)}
+.tabs button{border:0;border-bottom:2px solid transparent;border-radius:0;background:transparent;padding:9px 12px;white-space:nowrap;color:var(--tx2)}
+.tabs button.on{border-bottom-color:var(--ac);color:var(--ac);font-weight:600}
+table{width:100%;border-collapse:collapse;font-size:13.5px}
+th,td{text-align:left;padding:8px 6px;border-bottom:1px solid var(--bd);vertical-align:top}
+th{font-size:12px;color:var(--tx2);font-weight:500}
+.tw{overflow-x:auto}
+.modal-bg{position:fixed;inset:0;background:rgba(0,0,0,.45);display:flex;align-items:flex-end;justify-content:center;z-index:20}
+.modal{background:#fff;width:100%;max-width:480px;max-height:92vh;overflow:auto;border-radius:18px 18px 0 0;padding:16px}
+@media(min-width:600px){.modal-bg{align-items:center}.modal{border-radius:18px}}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.step{display:flex;align-items:center;gap:8px}.step input{text-align:center}
+.foot{display:flex;gap:8px;justify-content:flex-end;margin-top:14px}
+.muted{color:var(--tx3);font-size:12.5px}
+.login{max-width:380px;margin:40px auto;text-align:center}
+.logo{width:56px;height:56px;border-radius:16px;background:var(--ac);color:#fff;display:flex;align-items:center;justify-content:center;font-size:26px;margin:0 auto 10px}
+.flt{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;margin-bottom:12px}
+.flt button{padding:8px 4px;border-radius:12px;text-align:center;line-height:1.15;min-height:56px}
+.flt b{display:block;font-size:19px;font-weight:600}.flt span{font-size:11.5px;color:var(--tx2)}
+.flt button.on{background:var(--ac);border-color:var(--ac);color:#fff}.flt button.on span{color:#dbe7f3}
+.flt button.er b{color:var(--er)}.flt button.on.er b{color:#fff}
+.sec{font-size:12px;font-weight:600;color:var(--tx2);text-transform:none;margin:14px 0 2px}.sec:first-child{margin-top:0}
+.fab{position:fixed;right:18px;bottom:22px;border-radius:999px;padding:13px 18px;box-shadow:0 4px 14px rgba(0,0,0,.18)}
+.toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:#2c2c2a;color:#fff;padding:9px 14px;border-radius:10px;font-size:13.5px;z-index:30}
+.link{font-family:ui-monospace,Menlo,monospace;font-size:12px;background:#f1efe8;padding:6px 8px;border-radius:8px;word-break:break-all}
+</style>
+</head>
+<body>
+<div class="proto"><b>Protótipo</b>
+  <button data-v="login-dupla">Entrada pelo link</button>
+  <button data-v="dupla">Tela da dupla / classe</button>
+  <button data-v="login-admin">Login (admin e recepção)</button>
+  <button data-v="recepcao">Recepção</button>
+  <button data-v="admin">Painel admin</button>
+  <select id="pDupla" style="width:auto;padding:3px 6px;font-size:12px;background:#444441;color:#fff;border-color:#5f5e5a"></select>
+  <button id="pReset" title="Apagar o que foi editado e voltar aos dados de exemplo">Restaurar exemplo</button>
+</div>
+<div id="app"></div>
+<script>
+const SERIES={biblia:{n:"A Bíblia ensina",t:17},restaurador:{n:"Jesus, o restaurador da vida",t:20},ensinos:{n:"Ensinos de Jesus",t:18}};
+const SIT={lista:"Na lista",aceitou:"Aceitou conversar",estudando:"Estudando",decisao:"Decisão",batizado:"Batizado",pausado:"Pausado"};
+const ORIG=["Amigo","Vizinho","Familiar","Colega","Pequeno grupo","Classe bíblica","Visita","Ação solidária","Feira de saúde","Chá entre amigas","Missão Calebe","Membro a resgatar","Visita (recepção)"];
+const COMO=["Convite de um membro","Passou em frente","Internet / redes sociais","Evento da igreja","Rádio / TV Novo Tempo","Outro"];
+const INTER=["Estudo bíblico","Oração","Visita em casa","Conhecer a igreja","Pequeno grupo"];
+const ATOS=["Batismo","Rebatismo","Profissão de fé"];
+const TRI=[
+ {n:1,nome:"Semana Santa",ev:"20 a 27 de março",ini:"2026-10-01",fim:"2027-03-31",mk:[["2027-02-14",20],["2027-02-28",40],["2027-03-19",60]]},
+ {n:2,nome:"Identidade Restaurada",ev:"1 a 8 de maio",ini:"2027-04-01",fim:"2027-06-30",mk:[["2027-04-11",20],["2027-04-25",40],["2027-04-30",60]]},
+ {n:3,nome:"Primavera e OneVoice27",ev:"18 a 25 de setembro",ini:"2027-07-01",fim:"2027-09-30",mk:[["2027-07-31",20],["2027-08-31",40],["2027-09-17",60]]},
+ {n:4,nome:"Reencontro · Tudo novo",ev:"20 a 27 de novembro",ini:"2027-10-01",fim:"2027-12-31",mk:[["2027-10-17",20],["2027-10-31",40],["2027-11-19",60]]}];
+const META={estudos:60,batismos:15,duplas:15,ano:60};
+const KEY="ich-estudos-proto-v2";
+const d=(n)=>{const x=new Date();x.setDate(x.getDate()+n);return x.getFullYear()+"-"+String(x.getMonth()+1).padStart(2,"0")+"-"+String(x.getDate()).padStart(2,"0")};
+const dt=(n,h)=>d(n)+"T"+(h||"19:30");
+const uid=()=>Math.random().toString(36).slice(2,10);
+function seed(){
+ const duplas=[
+  {id:"d1",cod:"D01",m1:"Ana Paula",m2:"Márcia Lopes",tel:"19991110001",un:"Betel",tok:uid()+uid()},
+  {id:"d2",cod:"D02",m1:"José Carlos",m2:"Rafael Mendes",tel:"19991110002",un:"Emanuel",tok:uid()+uid()},
+  {id:"d3",cod:"D03",m1:"Cláudia Reis",m2:"Sônia Alves",tel:"19991110003",un:"Maranata",tok:uid()+uid()},
+  {id:"d4",cod:"D04",m1:"Lucas Prado",m2:"Bruno Teixeira",tel:"19991110004",un:"Jovens",tok:uid()+uid()},
+  ...seedClasses()];
+ const A=(dp,nome,sit,serie,lic,o)=>Object.assign({id:uid(),dupla:dp,nome,tel:"",bairro:"",origem:"Amigo",sit,serie,lic,prox:"",ini:"",aceitou:"",bat:"",ato:"",pos:[false,false,false],obs:""},o||{});
+ const alunos=[
+  A("d1","João Silva","estudando","biblia",5,{tel:"19988887777",bairro:"Jd. Amanda",prox:dt(2,"15:00"),ini:d(-30),origem:"Vizinho"}),
+  A("d1","Rita Souza","estudando","restaurador",2,{prox:dt(-3),ini:d(-12),origem:"Pequeno grupo"}),
+  A("d1","Pedro Lima","aceitou","ensinos",0,{aceitou:d(-4),origem:"Colega"}),
+  A("d1","Marta Gomes","lista","biblia",0,{origem:"Familiar"}),
+  A("d1","Carlos Nunes","lista","biblia",0,{origem:"Vizinho"}),
+  A("d1","Helena Dias","batizado","biblia",17,{ini:d(-80),bat:d(-6),ato:"Batismo",pos:[true,false,false]}),
+  A("d2","Fábio Rocha","estudando","ensinos",8,{prox:dt(1),ini:d(-40)}),
+  A("d2","Vera Campos","decisao","biblia",15,{prox:dt(5),ini:d(-60)}),
+  A("d2","Igor Matos","aceitou","biblia",0,{aceitou:d(-1)}),
+  A("d3","Patrícia Luz","estudando","restaurador",11,{prox:dt(0,"20:00"),ini:d(-35),origem:"Chá entre amigas"}),
+  A("d3","Denise Faria","estudando","restaurador",4,{prox:dt(3),ini:d(-15)}),
+  A("d3","Neusa Prado","pausado","biblia",3,{ini:d(-50),obs:"Mudou de turno no trabalho"}),
+  A("d4","Gustavo Melo","estudando","ensinos",6,{prox:dt(-1),ini:d(-20),origem:"Missão Calebe"}),
+  A("d4","Tiago Ramos","lista","ensinos",0,{origem:"Membro a resgatar"})];
+ const admins=[{id:"a1",nome:"Everson de Carvalho Ferreira",email:"pastor@exemplo.com",papel:"Admin master",ativo:true},
+  {id:"a2",nome:"(exemplo) Ministério Pessoal",email:"ministeriopessoal@exemplo.com",papel:"Admin",ativo:true},
+  {id:"r1",nome:"(exemplo) Equipe da recepção",email:"recepcao@exemplo.com",papel:"Recepção",ativo:true}];
+ alunos.push(A("d3","Simone Arruda","lista","biblia",0,{deleg:d(-5),tel:"19977776666",bairro:"Jd. Rosolém",origem:"Visita (recepção)",novo:true,obs:"Visitou no sábado. Interesse: Estudo bíblico, Oração. Pedido: saúde da mãe."}));
+ alunos.push(...seedAlunosClasses());
+ return {duplas,alunos,admins,visitas:seedVisitas()};
+}
+function seedClasses(){return [{id:"c1",tipo:"classe",cod:"C01",m1:"Edson Barros",m2:"",tel:"19991110011",un:"Escola Sabatina",tok:uid()+uid()},
+ {id:"c2",tipo:"classe",cod:"C02",m1:"Lídia Mota",m2:"Rosa Vieira",tel:"19991110012",un:"Espaço Novo Tempo",tok:uid()+uid()}]}
+function seedAlunosClasses(){const B={tel:"",bairro:"",origem:"Classe bíblica",prox:"",ini:"",aceitou:"",bat:"",ato:"",pos:[false,false,false],obs:""};
+ return [Object.assign({},B,{id:uid(),dupla:"c1",nome:"João Silva",tel:"19988887777",sit:"estudando",serie:"biblia",lic:3,ini:d(-10),prox:dt(7,"09:00")}),
+  Object.assign({},B,{id:uid(),dupla:"c1",nome:"Teresa Moura",sit:"estudando",serie:"ensinos",lic:6,ini:d(-25),prox:dt(7,"09:00")}),
+  Object.assign({},B,{id:uid(),dupla:"c2",nome:"Paulo Henrique",sit:"estudando",serie:"restaurador",lic:9,ini:d(-45),prox:dt(1,"20:00")}),
+  Object.assign({},B,{id:uid(),dupla:"c2",nome:"Fábio Rocha",sit:"estudando",serie:"ensinos",lic:4,ini:d(-14),prox:dt(1,"20:00")})]}
+function seedVisitas(){const V=(nome,o)=>Object.assign({id:uid(),nome,tel:"",bairro:"",data:d(0),primeira:true,como:"Convite de um membro",convidou:"",inter:[],pedido:"",autoriza:true,status:"pendente",dupla:"",em:"",por:"Recepção"},o);
+ return [V("Roberto Santana",{tel:"19981234567",bairro:"Vila Real",data:d(-1),como:"Passou em frente",inter:["Estudo bíblico","Conhecer a igreja"]}),
+  V("Luciana e Marcos Pires",{tel:"19982345678",bairro:"Jd. Amanda",data:d(-1),convidou:"Irmã Cláudia",inter:["Visita em casa","Oração"],pedido:"Pelo emprego do Marcos"}),
+  V("Kelly Andrade",{bairro:"Parque Ortolândia",data:d(-8),primeira:false,como:"Internet / redes sociais",inter:["Pequeno grupo"],autoriza:false}),
+  V("Simone Arruda",{tel:"19977776666",bairro:"Jd. Rosolém",data:d(-6),inter:["Estudo bíblico","Oração"],pedido:"Saúde da mãe",status:"delegada",dupla:"d3",em:d(-5)})];
+}
+const KEY3="ich-estudos-proto-v3";
+const IGEX=["Igreja Central de Hortolândia","Igreja Jardim Amanda","Igreja Jardim Rosolém"];
+function igrejasExemplo(dd){const m={d3:IGEX[1],c2:IGEX[2]};dd.duplas.forEach(x=>{if(!x.igreja)x.igreja=m[x.id]||IGEX[0]});(dd.visitas||[]).forEach((v,i)=>{if(!v.igreja)v.igreja=i===1?IGEX[1]:IGEX[0]});dd.admins.forEach(a=>{if(!a.igreja)a.igreja=IGEX[0]})}
+function novoDB(){const dd=seed();igrejasExemplo(dd);return {atual:"dist1",distritos:[{id:"dist1",nome:"Distrito Central de Hortolândia",igreja:IGEX[0],igrejas:IGEX.slice(),inicio:d(0).slice(0,7),fim:"",status:"ativo",dados:dd}]}}
+let DB;try{DB=JSON.parse(localStorage.getItem(KEY3)||"null")}catch(e){}
+if(!DB){let old;try{old=JSON.parse(localStorage.getItem(KEY)||"null")}catch(e){}DB=novoDB();if(old&&old.duplas)DB.distritos[0].dados=old}
+const cur=()=>DB.distritos.find(x=>x.id===DB.atual);
+DB.distritos.forEach(x=>{if(!x.igrejas){x.igrejas=x.id==="dist1"?IGEX.slice():[x.igreja];if(x.id==="dist1")igrejasExemplo(x.dados)}});
+let S=cur().dados;
+function migrar(){if(S.mig3)return;if(!S.visitas)S.visitas=seedVisitas();S.alunos.forEach(a=>{if(a.novo&&a.origem==="Visita (recepção)"&&!a.deleg)a.deleg=d(-5)});if(!S.duplas.some(x=>x.tipo==="classe")){S.duplas.push(...seedClasses());S.alunos.push(...seedAlunosClasses())}if(!S.admins.some(a=>a.papel==="Recepção"))S.admins.push({id:"r1",nome:"(exemplo) Equipe da recepção",email:"recepcao@exemplo.com",papel:"Recepção",ativo:true});S.mig3=true}
+migrar();
+const IG=()=>cur().igreja,DN=()=>cur().nome,IGS=()=>cur().igrejas;
+const igrDe=x=>(x&&x.igreja)||IGS()[0];
+const curto=n=>String(n||"").replace(/^Igreja\s+/i,"");
+const selIgr=(attr,val)=>`<select ${attr}>${IGS().map(i=>`<option ${i===(val||IGS()[0])?"selected":""}>${esc(i)}</option>`).join("")}</select>`;
+function comIgr(fn){return (...a)=>{if(!V.igr||!IGS().includes(V.igr))return fn(...a);const s0=S;const ids=new Set(s0.duplas.filter(x=>igrDe(x)===V.igr).map(x=>x.id));
+ S={...s0,duplas:s0.duplas.filter(x=>ids.has(x.id)),alunos:s0.alunos.filter(a=>ids.has(a.dupla)),visitas:(s0.visitas||[]).filter(v=>igrDe(v)===V.igr)};try{return fn(...a)}finally{S=s0}}}
+const save=()=>{try{localStorage.setItem(KEY3,JSON.stringify(DB))}catch(e){}};
+function ask(msg,ok,lbl){const m=document.createElement("div");m.className="modal-bg";m.innerHTML=`<div class="modal"><p style="margin:4px 0 0">${esc(msg)}</p><div class="foot">${ok?`<button data-x>Cancelar</button><button class="pri" data-ok>${esc(lbl||"Confirmar")}</button>`:`<button class="pri" data-x>Ok</button>`}</div></div>`;document.body.appendChild(m);m.addEventListener("click",e=>{const t=e.target;if(t===m||t.hasAttribute("data-x"))m.remove();if(t.hasAttribute("data-ok")){m.remove();ok()}})}
+function copiar(txt){try{navigator.clipboard.writeText(txt).then(()=>toast("Copiado"),()=>toast("Selecione o texto e copie"))}catch(e){toast("Selecione o texto e copie")}}
+let V={view:"dupla",dupla:"d1",tab:"painel",tri:1,filtro:"todos",busca:"",fdupla:""};
+const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const $=s=>document.querySelector(s);
+const fmtD=s=>s?new Date(s.length>10?s:s+"T12:00").toLocaleDateString("pt-BR",{day:"2-digit",month:"2-digit"}):"";
+const fmtDT=s=>s?new Date(s).toLocaleString("pt-BR",{weekday:"short",day:"2-digit",month:"2-digit",hour:"2-digit",minute:"2-digit"}):"";
+const now=()=>new Date();
+const dupla=id=>S.duplas.find(x=>x.id===id);
+const isC=x=>x&&x.tipo==="classe";
+const pessoas=x=>x?x.m1+(x.m2?" e "+x.m2:""):"";
+const titEq=x=>!x?"":isC(x)?"Classe "+x.un:"Dupla "+x.cod;
+const nomeDupla=x=>!x?"":isC(x)?`${x.cod} · ${x.un} (${pessoas(x)})`:`${x.cod} · ${pessoas(x)}`;
+const CLASSES=["Escola Sabatina","Espaço Novo Tempo","Desbravadores","Aventureiros","ASA","Domingos de Esperança","Classe entre amigas"];
+const norm=t=>String(t||"").normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase().replace(/\s+/g," ").trim();
+const dig=t=>String(t||"").replace(/\D/g,"").slice(-9);
+function mesmo(a,b){if(a.id===b.id)return false;const ta=dig(a.tel),tb=dig(b.tel);return (ta.length>=8&&ta===tb)||(norm(a.nome)&&norm(a.nome)===norm(b.nome))}
+function outros(a){return S.alunos.filter(b=>b.dupla!==a.dupla&&mesmo(a,b))}
+const ondeTxt=l=>[...new Set(l.map(b=>titEq(dupla(b.dupla))))].join(", ");
+function toast(m){const t=document.createElement("div");t.className="toast";t.textContent=m;document.body.appendChild(t);setTimeout(()=>t.remove(),2200)}
+function linkDupla(x){return "https://estudos-ich.vercel.app/d/"+x.tok}
+function vencido(a){return a.prox&&new Date(a.prox)<now()&&["estudando","decisao","aceitou"].includes(a.sit)}
+const h48=x=>x&&(now()-new Date(x+"T12:00"))>48*3600e3;
+function sem48(a){return (a.sit==="aceitou"&&h48(a.aceitou))||(a.sit==="lista"&&!!a.deleg&&h48(a.deleg))}
+function motivo48(a){const dias=k=>Math.floor((now()-new Date(k+"T12:00"))/864e5);
+ return a.sit==="lista"?`Visita delegada em ${fmtD(a.deleg)} e ainda sem contato (${dias(a.deleg)} dias)`:`Aceitou conversar em ${fmtD(a.aceitou)} e a 1ª lição não foi marcada (${dias(a.aceitou)} dias)`}
+function posPend(a){if(a.sit!=="batizado"||!a.bat)return [];const dias=(now()-new Date(a.bat+"T12:00"))/864e5;return [7,30,90].map((n,i)=>(!a.pos[i]&&dias>=n-2)?n:null).filter(Boolean)}
+function sitChip(s){return `<span class="chip s-${s}">${SIT[s]}</span>`}
+
+function render(){
+ document.querySelectorAll(".proto [data-v]").forEach(b=>b.classList.toggle("on",b.dataset.v===V.view));
+ $("#pDupla").innerHTML=S.duplas.map(x=>`<option value="${x.id}" ${x.id===V.dupla?"selected":""}>${esc(x.cod)} · ${esc(isC(x)?x.un:x.m1)}${x.fim?" (finalizada)":""}</option>`).join("");
+ $("#pDupla").style.display=V.view.includes("dupla")?"":"none";
+ if(V.view.includes("dupla")&&!dupla(V.dupla))V.dupla=S.duplas[0]?.id;
+ if(V.view.includes("dupla")&&!dupla(V.dupla)){$("#app").innerHTML=`<div class="login card"><h1 style="font-size:20px;margin:0">Nenhuma dupla ou classe</h1><p class="sub">${esc(DN())} ainda não tem duplas nem classes. Cadastre no painel do admin, na aba Duplas e classes.</p></div>`;return}
+ const f={"login-dupla":vLoginDupla,dupla:vDupla,recepcao:vRecep,"login-admin":vLoginAdmin,admin:vAdmin}[V.view];
+ $("#app").innerHTML=f();
+}
+
+function vLoginDupla(){const x=dupla(V.dupla);if(x.fim)return `<div class="login card"><div class="logo">✝</div><h1 style="font-size:20px;margin:0">Link encerrado</h1><p class="sub" style="margin-top:12px">${esc(titEq(x))} foi finalizada em ${fmtD(x.fim)}. Se precisar de acesso, fale com o Ministério Pessoal.</p></div>`;return `<div class="login card"><div class="logo">✝</div>
+ <h1 style="font-size:20px;margin:0">Estudos bíblicos 2027</h1><div class="sub">${esc(IG())}</div>
+ <p style="margin:18px 0 6px">Olá, <b>${esc(pessoas(x))}</b></p><div class="sub">${isC(x)?`Classe ${esc(x.un)} · ${esc(x.cod)}`:`Dupla ${esc(x.cod)} · Unidade ${esc(x.un)}`}</div>
+ <p class="muted" style="margin:14px 0">Você abriu o link da sua ${isC(x)?"classe":"dupla"}. Ele fica salvo neste celular, e da próxima vez o app abre direto.</p>
+ <button class="pri" style="width:100%" onclick="go('dupla')">Entrar</button>
+ <p class="muted" style="margin-top:14px">Dica: no navegador, toque em Compartilhar → Adicionar à tela de início para ter o ícone do app.</p></div>`}
+
+function vLoginAdmin(){return `<form class="login card" onsubmit="event.preventDefault();entrar(this)"><div class="logo">✝</div>
+ <h1 style="font-size:20px;margin:0">Entrar</h1><div class="sub">Admins e recepção · ${esc(IG())}</div>
+ <div style="text-align:left;margin-top:16px"><label>E-mail</label><input name="email" type="email" value="${esc(V.loginEmail||"pastor@exemplo.com")}"><label>Senha</label><input name="senha" type="password" value="12345678"></div>
+ <p class="muted" data-err style="color:var(--er);text-align:left"></p>
+ <button class="pri" style="width:100%;margin-top:6px">Entrar</button>
+ <p class="muted" style="margin-top:12px">Cada pessoa cadastrada recebe um link para criar a própria senha. O app abre o painel ou a tela da recepção conforme o acesso de quem entrou.</p>
+ <p class="muted" style="margin-top:8px">No protótipo, qualquer senha serve. Experimente <a href="#" onclick="event.preventDefault();V.loginEmail='recepcao@exemplo.com';render()">recepcao@exemplo.com</a>.</p></form>`}
+function entrar(f){const em=f.elements.email.value.trim().toLowerCase();const u=S.admins.find(a=>a.email.toLowerCase()===em&&a.ativo);
+ if(!u){f.querySelector("[data-err]").textContent="E-mail não cadastrado. Peça acesso a um admin.";return}
+ V.user=u;go(u.papel==="Recepção"?"recepcao":"admin")}
+
+function vDupla(){
+ const x=dupla(V.dupla);const al=S.alunos.filter(a=>a.dupla===x.id);
+ const ativos=al.filter(a=>["estudando","decisao"].includes(a.sit)).length;
+ const venc=al.filter(vencido),s48=al.filter(sem48),pos=al.filter(a=>posPend(a).length);
+ const lst=al.filter(filtra);
+ const cont=s=>al.filter(a=>a.sit===s).length;
+ return `<div class="wrap phone">
+ <div class="hdr"><div><h1>${esc(titEq(x))}</h1><div class="sub">${isC(x)?`Instrutor: ${esc(pessoas(x))} · ${esc(x.cod)}`:`${esc(pessoas(x))} · Unidade ${esc(x.un)}`} · ${esc(igrDe(x))}</div></div></div>
+ <div class="grid" style="grid-template-columns:repeat(3,1fr);margin-bottom:12px">
+  <div class="met"><div class="l">Estudando</div><div class="v">${ativos}${isC(x)?"":`<span class="sub"> / 4</span>`}</div></div>
+  <div class="met"><div class="l">${isC(x)?"Alunos":"Lista de nomes"}</div><div class="v">${al.length}${isC(x)?"":`<span class="sub"> / 8</span>`}</div></div>
+  <div class="met"><div class="l">Batizados</div><div class="v">${cont("batizado")}</div></div></div>
+ ${al.filter(a=>a.novo).map(a=>`<div class="alert" style="background:var(--acbg);color:var(--ac);cursor:pointer" onclick="editAluno('${a.id}')"><b>Nova visita para acompanhar:</b> ${esc(a.nome)}${a.bairro?" · "+esc(a.bairro):""}. Faça o primeiro contato em até 48h. Toque para ver.</div>`).join("")}
+ ${(()=>{const sh=al.filter(a=>outros(a).length);return sh.length?`<div class="alert wa"><b>Atendidos também por outra dupla ou classe:</b> ${sh.map(a=>esc(a.nome)+" ("+esc(ondeTxt(outros(a)))+")").join("; ")}. Combinem quem acompanha para não repetir as lições.</div>`:""})()}
+ ${venc.length?`<div class="alert er"><b>${venc.length} contato(s) atrasado(s):</b> ${venc.map(a=>esc(a.nome)).join(", ")}</div>`:""}
+ ${s48.length?`<div class="alert wa"><b>Sem retorno há mais de 48h:</b> ${s48.map(a=>esc(a.nome)).join(", ")}. Faça o contato, ofereça dois horários e marque a 1ª lição.</div>`:""}
+ ${pos.length?`<div class="alert ok"><b>Acompanhamento pós-batismo:</b> ${pos.map(a=>esc(a.nome)+" ("+posPend(a).join(", ")+" dias)").join("; ")}</div>`:""}
+ ${filtros(al)}
+ <div class="card" style="margin-bottom:80px">${lista(lst,false)}</div>
+ <button class="pri fab" onclick="editAluno(null)">+ Novo nome</button></div>`}
+
+const FL=[["todos","Todos"],["estudando","Estudando"],["decisao","Decisão"],["atrasado","Atrasados"],["aceitou","Aceitou"],["lista","Na lista"],["batizado","Batizados"],["pausado","Pausados"]];
+const ORD=["estudando","decisao","aceitou","lista","batizado","pausado"];
+function filtra(a){return V.filtro==="todos"||(V.filtro==="atrasado"?vencido(a):a.sit===V.filtro)}
+function filtros(al){return `<div class="flt">${FL.map(([k,n])=>{const c=k==="todos"?al.length:k==="atrasado"?al.filter(vencido).length:al.filter(a=>a.sit===k).length;
+ return `<button class="${V.filtro===k?"on":""} ${k==="atrasado"&&c?"er":""}" onclick="V.filtro='${k}';render()"><b>${c}</b><span>${n}</span></button>`}).join("")}</div>`}
+function lista(l,admin){if(!l.length)return `<p class="muted">Nenhum nome aqui.</p>`;
+ const so=(a,b)=>((a.prox||"9")>(b.prox||"9")?1:-1);
+ if(V.filtro!=="todos")return l.slice().sort(so).map(a=>rowAluno(a,admin)).join("");
+ return ORD.map(k=>{const g=l.filter(a=>a.sit===k).sort(so);return g.length?`<div class="sec">${SIT[k]} · ${g.length}</div>`+g.map(a=>rowAluno(a,admin)).join(""):""}).join("")}
+function rowAluno(a,admin){
+ const s=SERIES[a.serie];const act=["estudando","decisao"].includes(a.sit);
+ const pb=a.lic?`<div style="display:flex;align-items:center;gap:8px;margin-top:4px"><div style="flex:1;height:5px;background:#ebe8e1;border-radius:3px"><div style="width:${Math.round(a.lic/s.t*100)}%;height:5px;background:${a.sit==="batizado"?"#3b6d11":"var(--ac)"};border-radius:3px"></div></div><span class="sub" style="white-space:nowrap">${a.lic}/${s.t}</span></div>`:"";
+ const acts=[!admin&&act&&a.lic<s.t?`<button class="sm" onclick="maisLicao('${a.id}')">+1 lição</button>`:"",
+  a.tel?`<a class="sm" style="text-decoration:none;border:1px solid var(--bd);border-radius:var(--r);padding:5px 9px;font-size:13px;color:var(--ok)" target="_blank" href="https://wa.me/55${esc(a.tel.replace(/\D/g,""))}">WhatsApp</a>`:""].filter(Boolean).join("");
+ return `<div class="row" style="display:block"><div style="cursor:pointer" onclick="editAluno('${a.id}')">
+  <div style="display:flex;justify-content:space-between;gap:8px;align-items:center"><span class="nm">${esc(a.nome)}${a.novo?` <span class="chip" style="background:var(--ac);color:#fff;border-color:var(--ac)">Nova</span>`:""}</span>${V.filtro!=="todos"?sitChip(a.sit):`<span style="color:var(--tx3)">›</span>`}</div>
+  <div class="sub">${esc(s.n)}${admin?" · "+esc(dupla(a.dupla)?.cod||""):""}</div>${pb}
+  ${sem48(a)?`<div class="sub" style="margin-top:2px;color:var(--wa)">${esc(motivo48(a))}</div>`:""}
+  ${(()=>{const o=outros(a);return o.length?`<div style="margin-top:4px"><span class="chip s-aceitou">Também com ${esc(ondeTxt(o))}</span></div>`:""})()}
+  ${a.prox&&a.sit!=="batizado"?`<div class="sub" style="margin-top:2px;color:${vencido(a)?"var(--er)":"var(--tx2)"}">${vencido(a)?"Atrasado · ":"Próximo: "}${fmtDT(a.prox)}</div>`:""}
+  ${a.sit==="batizado"?`<div class="sub">${esc(a.ato||"Batismo")} em ${fmtD(a.bat)}</div>`:""}</div>
+  ${acts?`<div style="display:flex;gap:6px;margin-top:8px">${acts}</div>`:""}</div>`}
+
+function maisLicao(id){const a=S.alunos.find(x=>x.id===id);a.lic=Math.min(a.lic+1,SERIES[a.serie].t);a.prox="";save();render();toast(`${a.nome}: lição ${a.lic}. Marque o próximo encontro.`);editAluno(id)}
+
+function editAluno(id){
+ const novo=!id;const a=novo?{id:uid(),dupla:V.view==="admin"?(S.duplas[0]?.id):V.dupla,nome:"",tel:"",bairro:"",origem:"Amigo",sit:"lista",serie:"biblia",lic:0,prox:"",ini:"",aceitou:"",bat:"",ato:"",pos:[false,false,false],obs:""}:JSON.parse(JSON.stringify(S.alunos.find(x=>x.id===id)));
+ const m=document.createElement("div");m.className="modal-bg";
+ const draw=()=>{const s=SERIES[a.serie];m.innerHTML=`<div class="modal">
+ <div class="hdr"><h1>${novo?"Novo nome":"Editar"}</h1><button class="ghost" data-x>Fechar</button></div>
+ ${V.view==="admin"?`<label>Dupla ou classe</label><select data-f="dupla">${S.duplas.filter(x=>!x.fim||x.id===a.dupla).map(x=>`<option value="${x.id}" ${x.id===a.dupla?"selected":""}>${esc(nomeDupla(x))}</option>`).join("")}</select>`:""}
+ <label>Nome</label><input data-f="nome" value="${esc(a.nome)}" placeholder="Maria Oliveira">
+ <div class="two"><div><label>WhatsApp</label><input data-f="tel" inputmode="tel" value="${esc(a.tel)}" placeholder="19 99999-9999"></div>
+ <div><label>Bairro</label><input data-f="bairro" value="${esc(a.bairro)}" placeholder="Jd. Amanda"></div></div>
+ <label>De onde veio o contato</label><select data-f="origem">${ORIG.map(o=>`<option ${o===a.origem?"selected":""}>${o}</option>`).join("")}</select>
+ <label>Situação</label><div>${Object.keys(SIT).map(k=>`<button class="chip ${a.sit===k?"on":""}" data-sit="${k}">${SIT[k]}</button>`).join("")}</div>
+ <label>Lição que vai usar</label><div>${Object.keys(SERIES).map(k=>`<button class="chip ${a.serie===k?"on":""}" data-serie="${k}">${SERIES[k].n} (${SERIES[k].t})</button>`).join("")}</div>
+ ${["estudando","decisao","batizado","pausado"].includes(a.sit)?`<div class="two"><div><label>Lição atual (de ${s.t})</label>
+  <div class="step"><button class="sm" data-l="-1">−</button><input data-f="lic" type="number" min="0" max="${s.t}" value="${a.lic}"><button class="sm" data-l="1">+</button></div></div>
+  <div><label>Início dos estudos</label><input data-f="ini" type="date" value="${esc(a.ini)}"></div></div>`:""}
+ ${a.sit!=="batizado"?`<label>Próximo contato</label><input data-f="prox" type="datetime-local" value="${esc(a.prox)}">`:""}
+ ${a.sit==="batizado"?`<div class="two"><div><label>Ato</label><select data-f="ato">${ATOS.map(o=>`<option ${o===a.ato?"selected":""}>${o}</option>`).join("")}</select></div>
+  <div><label>Data</label><input data-f="bat" type="date" value="${esc(a.bat)}"></div></div>
+  <label>Acompanhamento após o batismo</label><div>${[7,30,90].map((n,i)=>`<button class="chip ${a.pos[i]?"on":""}" data-pos="${i}">${a.pos[i]?"✓ ":""}${n} dias</button>`).join("")}</div>`:""}
+ <label>Observações</label><textarea data-f="obs" rows="2" placeholder="Melhor horário, pedidos de oração…">${esc(a.obs)}</textarea>
+ <p class="muted" data-err style="color:var(--er)"></p>
+ <div class="foot">${!novo?`<button class="ghost" style="color:var(--er);margin-right:auto" data-del>Remover</button>`:""}<button data-x>Cancelar</button><button class="pri" data-save>Salvar</button></div></div>`;};
+ const sync=()=>m.querySelectorAll("[data-f]").forEach(el=>{a[el.dataset.f]=el.dataset.f==="lic"?Math.max(0,Math.min(+el.value||0,SERIES[a.serie].t)):el.value});
+ draw();document.body.appendChild(m);
+ m.addEventListener("click",e=>{const t=e.target;
+  if(t===m||t.hasAttribute("data-x")){m.remove();return}
+  if(t.dataset.sit){sync();const ant=a.sit;a.sit=t.dataset.sit;
+   if(a.sit==="aceitou"&&!a.aceitou)a.aceitou=d(0);
+   if(["estudando","decisao"].includes(a.sit)&&!a.ini){a.ini=d(0);if(!a.lic)a.lic=1}
+   if(a.sit==="batizado"){if(!a.bat)a.bat=d(0);if(!a.ato)a.ato="Batismo"}draw();return}
+  if(t.dataset.serie){sync();a.serie=t.dataset.serie;a.lic=Math.min(a.lic,SERIES[a.serie].t);draw();return}
+  if(t.dataset.l){sync();a.lic=Math.max(0,Math.min(a.lic+(+t.dataset.l),SERIES[a.serie].t));draw();return}
+  if(t.dataset.pos){sync();a.pos[+t.dataset.pos]=!a.pos[+t.dataset.pos];draw();return}
+  if(t.hasAttribute("data-del")){ask("Remover "+a.nome+"?",()=>{S.alunos=S.alunos.filter(x=>x.id!==a.id);save();m.remove();render()},"Remover");return}
+  if(t.hasAttribute("data-save")){sync();if(!a.nome.trim()){m.querySelector("[data-err]").textContent="Digite o nome.";return}
+   const err=m.querySelector("[data-err]"),orig=S.alunos.find(x=>x.id===a.id);
+   const rep_=S.alunos.find(b=>b.dupla===a.dupla&&mesmo(a,b));
+   if(rep_){err.textContent=`${rep_.nome} já está cadastrado(a) nesta ${isC(dupla(a.dupla))?"classe":"dupla"}${dig(rep_.tel)&&dig(rep_.tel)===dig(a.tel)?" com o mesmo WhatsApp":""}. Abra o cadastro existente em vez de criar outro.`;return}
+   const o=outros(a),mudou=!orig||norm(orig.nome)!==norm(a.nome)||dig(orig.tel)!==dig(a.tel)||orig.dupla!==a.dupla;
+   if(o.length&&mudou&&!m._ok){ask(`${a.nome} já é atendido(a) por ${ondeTxt(o)}. Cadastrar mesmo assim? Os dois lados vão ver o aviso para combinar o acompanhamento.`,()=>{m._ok=true;m.querySelector("[data-save]").click()},"Cadastrar mesmo assim");return}
+   if(V.view==="dupla")a.novo=false;const i=S.alunos.findIndex(x=>x.id===a.id);if(i<0)S.alunos.push(a);else S.alunos[i]=a;save();m.remove();render();toast("Salvo")}});
+}
+
+function triAtual(){const t=d(0);return (TRI.find(q=>t>=q.ini&&t<=q.fim)||TRI[0]).n}
+function noTri(dt,q){return dt&&dt>=q.ini&&dt<=q.fim}
+
+function vAdmin(){
+ const pv=S.visitas.filter(v=>v.status==="pendente").length;
+ const tabs=[["painel","Painel"],["visitas","Visitas"+(pv?` (${pv})`:"")],["duplas","Duplas e classes"],["alunos","Alunos"],["relatorio","Relatório mensal"],["admins","Admins"],...((!V.user||V.user.papel==="Admin master")?[["distrito","Distrito"]]:[])];
+ if(V.tab==="distrito"&&V.user&&V.user.papel!=="Admin master")V.tab="painel";
+ return `<div class="wrap"><div class="hdr"><div><h1>Planejamento missionário 2027</h1><div class="sub">${esc(IG())} · ${esc(DN())}</div></div>
+ <button class="sm" onclick="go('login-admin')">Sair</button></div>
+ <div class="tabs">${tabs.map(([k,n])=>`<button class="${V.tab===k?"on":""}" onclick="V.tab='${k}';render()">${n}</button>`).join("")}</div>
+ ${({painel:aPainel,visitas:aVisitas,duplas:aDuplas,alunos:aAlunos,relatorio:aRel,admins:aAdmins,distrito:aDistrito})[V.tab]()}</div>`}
+
+function aPainel(){return filtroIgr()+comIgr(aPainel0)()}
+function filtroIgr(){return IGS().length>1?`<div style="margin-bottom:10px"><label style="margin-top:0">Igreja</label><select onchange="V.igr=this.value;render()"><option value="">Todas as igrejas do distrito (${IGS().length})</option>${IGS().map(i=>`<option ${V.igr===i?"selected":""}>${esc(i)}</option>`).join("")}</select></div>`:""}
+function aPainel0(){
+ const q=TRI[V.tri-1];const est=S.alunos.filter(a=>noTri(a.ini,q)).length;const bat=S.alunos.filter(a=>a.sit==="batizado"&&noTri(a.bat,q)).length;
+ const batAno=S.alunos.filter(a=>a.sit==="batizado"&&a.bat>="2026-10-01").length;
+ const dAtivas=new Set(S.alunos.filter(a=>noTri(a.ini,q)&&!isC(dupla(a.dupla))).map(a=>a.dupla)).size;const dupl=S.alunos.filter(a=>outros(a).length).length;
+ const venc=S.alunos.filter(vencido).length,s48=S.alunos.filter(sem48).length,pos=S.alunos.filter(a=>posPend(a).length).length;
+ const prox=q.mk.find(([dd])=>dd>=d(0));
+ const pct=v=>Math.min(100,Math.round(v/60*100));
+ return `<div style="margin-bottom:10px">${TRI.map(t=>`<button class="chip ${V.tri===t.n?"on":""}" onclick="V.tri=${t.n};render()">${t.n}º · ${t.nome}</button>`).join("")}</div>
+ <div class="card"><div class="hdr" style="margin:0 0 6px"><div><div class="nm">${q.n}º trimestre · ${q.nome}</div><div class="sub">Evangelismo de ${q.ev}${prox?` · próximo marco: ${prox[1]} estudos até ${fmtD(prox[0])}`:""}</div></div></div>
+ <div class="sub">Estudos iniciados: <b>${est}</b> de ${META.estudos}</div>
+ <div class="bar"><i style="width:${pct(est)}%"></i>${q.mk.map(([dd,v])=>`<div class="mk" style="left:${pct(v)}%"><span style="${pct(v)>=90?"left:auto;right:0":""}">${v} · ${fmtD(dd)}</span></div>`).join("")}</div>
+ <div class="sub">Batismos: <b>${bat}</b> de ${META.batismos}</div>
+ <div class="bar ok"><i style="width:${Math.min(100,bat/15*100)}%"></i></div></div>
+ <div class="grid" style="margin-bottom:12px">
+  <div class="met" style="cursor:pointer" onclick="V.tab='visitas';render()"><div class="l">Visitas aguardando dupla ›</div><div class="v" style="color:${S.visitas.some(v=>v.status==="pendente")?"var(--ac)":"inherit"}">${S.visitas.filter(v=>v.status==="pendente").length}</div></div>
+  <div class="met" style="cursor:pointer" onclick="verMet('duplas')"><div class="l">Duplas com estudo ›</div><div class="v">${dAtivas}<span class="sub"> / ${META.duplas}</span></div></div>
+  <div class="met" style="cursor:pointer" onclick="verMet('atrasados')"><div class="l">Contatos atrasados ›</div><div class="v" style="color:${venc?"var(--er)":"inherit"}">${venc}</div></div>
+  <div class="met" style="cursor:pointer" onclick="verMet('s48')"><div class="l">Sem retorno 48h (por responsável) ›</div><div class="v" style="color:${s48?"var(--wa)":"inherit"}">${s48}</div></div>
+  <div class="met" style="cursor:pointer" onclick="verMet('pos')"><div class="l">Pós-batismo 7/30/90 ›</div><div class="v">${pos}</div></div>
+  <div class="met" style="cursor:pointer" onclick="verMet('dup')"><div class="l">Em mais de uma dupla/classe ›</div><div class="v" style="color:${dupl?"var(--wa)":"inherit"}">${dupl}</div></div>
+  <div class="met" style="cursor:pointer" onclick="verMet('bat')"><div class="l">Batismos 2027 ›</div><div class="v">${batAno}<span class="sub"> / ${META.ano}</span></div></div></div>
+ ${grafEquipes("Alunos por dupla",ativas().filter(x=>!isC(x)),true)}
+ ${grafEquipes("Alunos por classe bíblica",ativas().filter(isC),false)}
+ <div class="card"><div class="nm" style="margin-bottom:8px">Estudando por série de lições</div>
+ ${(()=>{const v=Object.keys(SERIES).map(k=>[k,S.alunos.filter(a=>a.serie===k&&["estudando","decisao"].includes(a.sit)).length]);const mx=Math.max(1,...v.map(x=>x[1]));
+  return v.map(([k,n])=>`<div style="margin:8px 0"><div style="display:flex;justify-content:space-between;font-size:13.5px"><span>${SERIES[k].n} <span class="muted">(${SERIES[k].t} lições)</span></span><b>${n}</b></div>
+  <div style="height:10px;background:#ebe8e1;border-radius:6px;margin-top:4px"><div style="width:${Math.round(n/mx*100)}%;height:10px;background:var(--ac);border-radius:6px"></div></div></div>`).join("")})()}</div>
+ <div class="card"><div class="nm" style="margin-bottom:6px">Precisa de atenção</div>
+ ${S.alunos.filter(a=>vencido(a)||sem48(a)||posPend(a).length).map(a=>rowAluno(a,true)).join("")||`<p class="muted">Tudo em dia.</p>`}</div>`}
+
+function verMet(k){return comIgr(verMet0)(k)}
+function verMet0(k){const q=TRI[V.tri-1];let tit,html;const f0=V.filtro;V.filtro="x";
+ if(k==="duplas"){tit=`Duplas · ${q.n}º trimestre`;html=ativas().filter(x=>!isC(x)).map(x=>{const n=S.alunos.filter(a=>a.dupla===x.id&&noTri(a.ini,q)).length,e=S.alunos.filter(a=>a.dupla===x.id&&["estudando","decisao"].includes(a.sit)).length;
+  return `<div class="row"><div><div class="nm">${esc(nomeDupla(x))}</div><div class="sub">Unidade ${esc(x.un)} · ${e} estudando agora</div></div><span class="chip ${n?"s-estudando":"s-pausado"}">${n} iniciados</span></div>`}).join("")}
+ else if(k==="s48"){tit="Sem retorno em 48h";const l=S.alunos.filter(sem48);const eqs=[...new Set(l.map(a=>a.dupla))];
+  html=eqs.map(id=>{const x=dupla(id),g=l.filter(a=>a.dupla===id);const msg=`Olá, ${pessoas(x)}! Lembrete da coordenação: ${g.map(a=>a.nome).join(", ")} ainda aguarda(m) o primeiro contato. Conseguem retornar até amanhã?`;
+   return `<div style="background:var(--wabg);border-radius:12px;padding:10px 12px;margin:10px 0 4px"><div class="sub" style="color:var(--wa)">Responsável</div><div class="nm">${esc(titEq(x))} · ${esc(pessoas(x))}</div>
+   ${x.tel?`<a class="sm" style="display:inline-block;margin-top:6px;text-decoration:none;border:1px solid var(--bd);background:#fff;border-radius:var(--r);padding:5px 9px;font-size:13px;color:var(--ok)" target="_blank" href="https://wa.me/55${esc(x.tel.replace(/\D/g,""))}?text=${encodeURIComponent(msg)}">Cobrar no WhatsApp</a>`:""}</div>`+g.map(a=>rowAluno(a,true)).join("")}).join("")||`<p class="muted">Ninguém sem retorno.</p>`}
+ else{const M={atrasados:["Contatos atrasados",vencido],s48:["Sem retorno em 48h",sem48],pos:["Acompanhamento pós-batismo",a=>posPend(a).length>0],bat:["Batismos 2027",a=>a.sit==="batizado"&&a.bat>="2026-10-01"],dup:["Atendidos por mais de uma dupla ou classe",a=>outros(a).length>0]}[k];
+  tit=M[0];const l=S.alunos.filter(M[1]);html=l.map(a=>rowAluno(a,true)).join("")||`<p class="muted">Ninguém nesta lista.</p>`}
+ V.filtro=f0;const m=document.createElement("div");m.className="modal-bg";m.innerHTML=`<div class="modal"><div class="hdr"><h1>${esc(tit)}</h1><button class="ghost" data-x>Fechar</button></div>${html}</div>`;
+ document.body.appendChild(m);m.addEventListener("click",e=>{const t=e.target;if(t===m||t.hasAttribute("data-x"))m.remove();else if(t.closest("[onclick^=editAluno]"))m.remove()})}
+
+const CORES=[["estudando","Estudando","#1f4e79"],["decisao","Decisão","#7f77dd"],["aceitou","Aceitou","#ef9f27"],["lista","Na lista","#c9c6bd"],["batizado","Batizado","#3b6d11"],["pausado","Pausado","#e6e3db"]];
+const ativas=()=>S.duplas.filter(x=>!x.fim);
+function grafEquipes(tit,l,meta){const dados=l.map(x=>{const al=S.alunos.filter(a=>a.dupla===x.id);return {x,al,n:al.length}}).sort((a,b)=>b.n-a.n);
+ const mx=Math.max(meta?8:1,...dados.map(d=>d.n));const tot=dados.reduce((t,d)=>t+d.n,0);
+ return `<div class="card"><div class="hdr" style="margin:0 0 2px"><div class="nm">${tit}</div><span class="sub">${tot} alunos${meta?" · meta: 4 estudando, 8 nomes":" · sem limite"}</span></div>
+ <div style="display:flex;flex-wrap:wrap;gap:4px 10px;margin:4px 0 8px">${CORES.map(c=>`<span class="sub" style="display:inline-flex;align-items:center;gap:4px"><i style="width:10px;height:10px;border-radius:3px;background:${c[2]};display:inline-block"></i>${c[1]}</span>`).join("")}</div>
+ ${dados.map(({x,al,n})=>{const e=al.filter(a=>["estudando","decisao"].includes(a.sit)).length;
+  return `<div style="cursor:pointer;padding:6px 0;border-top:1px solid var(--bd)" onclick="verEquipe('${x.id}')">
+  <div style="display:flex;justify-content:space-between;gap:8px;font-size:13.5px"><span style="min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap"><b>${esc(isC(x)?x.un:x.cod)}</b> <span class="sub">${esc(pessoas(x))}${IGS().length>1?" · "+esc(curto(igrDe(x))):""}</span></span><span style="white-space:nowrap"><b>${n}</b> <span class="sub">${meta?`· ${e}/4 est.`:"alunos"} ›</span></span></div>
+  <div style="position:relative;display:flex;height:14px;background:#f4f2ee;border-radius:5px;overflow:hidden;margin-top:4px">${CORES.map(([k,,c])=>{const v=al.filter(a=>a.sit===k).length;return v?`<div title="${v}" style="width:${v/mx*100}%;background:${c}"></div>`:""}).join("")}
+  ${meta?`<div style="position:absolute;left:${8/mx*100}%;top:0;bottom:0;width:2px;background:#5f5e5a" title="meta de 8 nomes"></div>`:""}</div></div>`}).join("")||`<p class="muted">Nenhuma cadastrada.</p>`}</div>`}
+
+function finalizar(id){const x=dupla(id);const at=S.alunos.filter(a=>a.dupla===id&&!["batizado","pausado"].includes(a.sit));
+ const outras=ativas().filter(y=>y.id!==id);const m=document.createElement("div");m.className="modal-bg";
+ m.innerHTML=`<div class="modal"><div class="hdr"><h1>Finalizar ${esc(titEq(x))}</h1><button class="ghost" data-x>Fechar</button></div>
+ <p class="sub" style="margin-top:0">${esc(pessoas(x))}. O link deixa de funcionar e ${isC(x)?"a classe sai":"a dupla sai"} das listas de delegação. O histórico e os batismos continuam contando nos relatórios.</p>
+ ${at.length?`<label>${at.length} aluno(s) ainda em acompanhamento: ${at.map(a=>esc(a.nome)).join(", ")}</label>
+ <select data-dest><option value="">Manter no histórico como pausados</option>${outras.map(y=>`<option value="${y.id}">Passar para ${esc(nomeDupla(y))}</option>`).join("")}</select>`:`<p class="sub">Nenhum aluno em acompanhamento.</p>`}
+ <div class="foot"><button data-x>Cancelar</button><button class="pri" style="background:var(--er);border-color:var(--er)" data-ok>Finalizar</button></div></div>`;
+ document.body.appendChild(m);m.addEventListener("click",e=>{const t=e.target;if(t===m||t.hasAttribute("data-x"))return m.remove();
+  if(t.hasAttribute("data-ok")){const dest=m.querySelector("[data-dest]")?.value;
+   at.forEach(a=>{if(dest){a.dupla=dest;a.novo=true;a.deleg=d(0);a.obs=(a.obs?a.obs+" ":"")+`Transferido(a) de ${titEq(x)} em ${fmtD(d(0))}.`}else a.sit="pausado"});
+   x.fim=d(0);save();document.querySelectorAll(".modal-bg").forEach(z=>z.remove());render();toast(`${titEq(x)} finalizada`)}})}
+function reativar(id){const x=dupla(id);ask(`Reativar ${titEq(x)}? Um link novo será gerado.`,()=>{delete x.fim;x.tok=uid()+uid();save();render();verLink(id)},"Reativar")}
+
+function verEquipe(id){const x=dupla(id);const f0=V.filtro;V.filtro="todos";const l=S.alunos.filter(a=>a.dupla===id);
+ const html=lista(l,true);V.filtro=f0;const m=document.createElement("div");m.className="modal-bg";
+ m.innerHTML=`<div class="modal"><div class="hdr"><div><h1>${esc(titEq(x))}</h1><div class="sub">${esc(pessoas(x))} · ${l.length} alunos${x.fim?" · finalizada em "+fmtD(x.fim):""}</div></div><button class="ghost" data-x>Fechar</button></div>${html}<div class="foot">${x.fim?`<button onclick="reativar('${x.id}')">Reativar</button>`:`<button style="color:var(--er)" onclick="finalizar('${x.id}')">Finalizar ${isC(x)?"classe":"dupla"}</button>`}</div></div>`;
+ document.body.appendChild(m);m.addEventListener("click",e=>{const t=e.target;if(t===m||t.hasAttribute("data-x"))m.remove();else if(t.closest("[onclick^=editAluno]"))m.remove()})}
+
+function aDuplas(){
+ const bloco=(tit,l)=>`<div class="card"><div class="nm" style="margin-bottom:4px">${tit} · ${l.length}</div>${l.map(x=>{const al=S.alunos.filter(a=>a.dupla===x.id);const est=al.filter(a=>["estudando","decisao"].includes(a.sit)).length;
+  return `<div class="row"><div style="flex:1;min-width:0;cursor:pointer" onclick="verEquipe('${x.id}')"><div class="nm">${esc(nomeDupla(x))}</div>
+   <div class="sub">${esc(curto(igrDe(x)))} · ${isC(x)?"":"Unidade "+esc(x.un)+" · "}${al.length} ${isC(x)?"alunos":"nomes"} · ${est} estudando · ${al.filter(a=>a.sit==="batizado").length} batizados</div></div>
+   ${x.fim?`<span class="chip s-pausado">Finalizada ${fmtD(x.fim)}</span><button class="sm" onclick="reativar('${x.id}')">Reativar</button>`:`<button class="sm" onclick="verLink('${x.id}')">Link</button><button class="sm" onclick="editDupla('${x.id}')">Editar</button><button class="sm" style="color:var(--er)" onclick="finalizar('${x.id}')">Finalizar</button>`}</div>`}).join("")||`<p class="muted">Nenhuma ainda.</p>`}</div>`;
+ return `<div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px">
+  <button class="pri" onclick="editDupla(null,'dupla')">+ Nova dupla</button><button class="pri" onclick="editDupla(null,'classe')">+ Nova classe</button>
+  <button onclick="baixarModelo()">Baixar planilha padrão</button>
+  <label style="margin:0"><span class="chip" style="padding:9px 12px;border-radius:10px;cursor:pointer">Importar planilha</span><input type="file" accept=".csv,text/csv" style="display:none" onchange="importar(this)"></label></div>
+ ${bloco("Duplas missionárias",ativas().filter(x=>!isC(x)))}${bloco("Classes bíblicas",ativas().filter(isC))}${S.duplas.some(x=>x.fim)?bloco("Finalizadas",S.duplas.filter(x=>x.fim)):""}
+ <p class="muted">Instrutores de classe entram pelo link, como as duplas, e só veem os alunos da própria classe. As classes não têm limite de alunos; a meta de 4 alunos e 8 nomes vale só para as duplas.</p>`}
+
+function aAlunos(){return filtroIgr()+aAlunos0()}
+function aAlunos0(){
+ const base=S.alunos.filter(a=>(!V.igr||igrDe(dupla(a.dupla))===V.igr)&&(!V.fdupla||a.dupla===V.fdupla)&&(!V.busca||a.nome.toLowerCase().includes(V.busca.toLowerCase())));const l=base.filter(filtra);
+ return `<div class="two" style="margin-bottom:8px"><input placeholder="Buscar nome" value="${esc(V.busca)}" oninput="V.busca=this.value;clearTimeout(window._b);window._b=setTimeout(()=>{render();const i=document.querySelector('[placeholder=\\'Buscar nome\\']');i.focus();i.setSelectionRange(99,99)},250)">
+ <select onchange="V.fdupla=this.value;render()"><option value="">Todas as duplas e classes</option>${S.duplas.map(x=>`<option value="${x.id}" ${V.fdupla===x.id?"selected":""}>${esc(nomeDupla(x))}</option>`).join("")}</select></div>
+ ${filtros(base)}<div style="display:flex;gap:8px;margin-bottom:10px"><button onclick="editAluno(null)">+ Aluno</button><button onclick="exportar()">Exportar planilha</button></div>
+ <div class="card">${lista(l,true)}</div>`}
+
+function aRel(){
+ const m=d(0).slice(0,7);
+ return `<div class="card"><div class="nm">Reunião mensal das duplas · ${new Date().toLocaleDateString("pt-BR",{month:"long",year:"numeric"})}</div>
+ <div class="sub" style="margin-bottom:8px">Para o Coordenador de Interessados e o Ministério Pessoal: andamento, quem precisa de retorno e próximos passos.</div>
+ <div class="tw"><table><tr><th>Dupla / classe</th><th>Unidade / classe</th><th>Nomes</th><th>Estudando</th><th>Iniciados no mês</th><th>Atrasados</th><th>Decisões</th><th>Batismos</th></tr>
+ ${S.duplas.map(x=>{const al=S.alunos.filter(a=>a.dupla===x.id);return `<tr><td>${esc(x.cod)} · ${esc(pessoas(x))}</td><td>${esc(x.un)}</td><td>${al.length}</td>
+ <td>${al.filter(a=>["estudando","decisao"].includes(a.sit)).length}</td><td>${al.filter(a=>(a.ini||"").startsWith(m)).length}</td>
+ <td style="color:var(--er)">${al.filter(vencido).length||""}</td><td>${al.filter(a=>a.sit==="decisao").length}</td><td>${al.filter(a=>a.sit==="batizado").length}</td></tr>`}).join("")}
+ </table></div><div class="foot"><button onclick="exportar()">Exportar planilha</button></div></div>`}
+
+function resumo(dd){const al=dd.alunos;return {duplas:dd.duplas.filter(x=>!isC(x)).length,classes:dd.duplas.filter(isC).length,alunos:al.length,estudos:al.filter(a=>a.ini).length,bat:al.filter(a=>a.sit==="batizado").length,visitas:(dd.visitas||[]).length}}
+function aDistrito(){const c=cur(),mst=!V.user||V.user.papel==="Admin master",r=resumo(S);const arq=DB.distritos.filter(x=>x.id!==c.id);
+ const nums=r=>`<div class="grid" style="grid-template-columns:repeat(3,minmax(0,1fr));margin-top:8px">${[["Duplas",r.duplas],["Classes",r.classes],["Alunos",r.alunos],["Estudos iniciados",r.estudos],["Batismos",r.bat],["Visitas",r.visitas]].map(([l,v])=>`<div class="met"><div class="l">${l}</div><div class="v">${v}</div></div>`).join("")}</div>`;
+ return `<div class="card"><div class="sub">Distrito atual</div><div class="nm" style="font-size:18px">${esc(c.nome)}</div><div class="sub">${esc(c.igreja)} · desde ${esc(c.inicio)}</div>${nums(r)}
+ ${mst?`<div class="foot" style="justify-content:flex-start"><button onclick="editDistrito()">Editar nome</button><button class="pri" onclick="mudarDistrito()">Mudar de distrito</button></div>`:""}</div>
+ <div class="card"><div class="hdr" style="margin:0 0 4px"><div class="nm">Igrejas do distrito · ${c.igrejas.length}</div>${mst?`<button class="sm pri" onclick="novaIgreja()">+ Igreja</button>`:""}</div>
+ ${c.igrejas.map((i,k)=>{const n=S.duplas.filter(x=>igrDe(x)===i).length;return `<div class="row"><div><div class="nm">${esc(i)}${k===0?` <span class="chip on">Sede</span>`:""}</div><div class="sub">${n} duplas e classes · ${S.alunos.filter(a=>igrDe(dupla(a.dupla))===i).length} alunos</div></div>
+  ${mst?`<div style="display:flex;gap:6px"><button class="sm" onclick="renomearIgreja(${k})">Renomear</button>${k>0?`<button class="sm" onclick="removerIgreja(${k})">Remover</button>`:""}</div>`:""}</div>`}).join("")}</div>
+ <div class="card"><div class="nm" style="margin-bottom:4px">Distritos anteriores · ${arq.length}</div>
+ ${arq.map(x=>{const rr=resumo(x.dados);return `<div class="row" style="display:block"><div style="display:flex;justify-content:space-between;gap:8px"><span class="nm">${esc(x.nome)}</span><span class="chip s-pausado">Arquivado ${esc(x.fim||"")}</span></div>
+  <div class="sub">${esc(x.igreja)} · ${esc(x.inicio)} a ${esc(x.fim)} · ${rr.alunos} alunos · ${rr.estudos} estudos · ${rr.bat} batismos${x.entregue?` · entregue a ${esc(x.entregue)}`:""}</div>
+  ${mst?`<div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:8px"><button class="sm" onclick="exportarDist('${x.id}')">Exportar planilha</button><button class="sm" onclick="entregarDist('${x.id}')">Entregar ao próximo pastor</button><button class="sm" onclick="reabrirDist('${x.id}')">Voltar para este distrito</button></div>`:""}</div>`}).join("")||`<p class="muted">Nenhum ainda. Quando o pastor mudar de distrito, o atual aparece aqui, arquivado.</p>`}</div>
+ <p class="muted">Ao mudar de distrito, nada é apagado: o distrito atual é arquivado com todo o histórico, os links das duplas, das classes e o acesso da recepção param de funcionar, e o novo distrito começa vazio, só com você como master.</p>`}
+function novaIgreja(){formIgreja("Nova igreja","",n=>{if(IGS().includes(n))return "Essa igreja já está na lista.";IGS().push(n)})}
+function renomearIgreja(k){const old=IGS()[k];formIgreja("Renomear igreja",old,n=>{if(n!==old&&IGS().includes(n))return "Essa igreja já está na lista.";IGS()[k]=n;[...S.duplas,...S.visitas,...S.admins].forEach(x=>{if(x.igreja===old)x.igreja=n});if(k===0)cur().igreja=n;if(V.igr===old)V.igr=n})}
+function removerIgreja(k){const i=IGS()[k];const em=[...S.duplas,...S.admins].filter(x=>x.igreja===i).length;
+ if(em)return ask(`${i} tem ${em} dupla(s), classe(s) ou admin(s). Mude a igreja deles antes de remover.`);ask(`Remover ${i} da lista?`,()=>{IGS().splice(k,1);if(V.igr===i)V.igr="";save();render()},"Remover")}
+function formIgreja(tit,val,ok){const m=document.createElement("div");m.className="modal-bg";m.innerHTML=`<div class="modal"><div class="hdr"><h1>${tit}</h1><button class="ghost" data-x>Fechar</button></div><label>Nome da igreja</label><input data-n value="${esc(val)}" placeholder="Igreja Jardim Amanda"><p class="muted" data-err style="color:var(--er)"></p><div class="foot"><button data-x>Cancelar</button><button class="pri" data-s>Salvar</button></div></div>`;
+ document.body.appendChild(m);m.addEventListener("click",e=>{const t=e.target;if(t===m||t.hasAttribute("data-x"))return m.remove();if(t.hasAttribute("data-s")){const n=m.querySelector("[data-n]").value.trim();if(!n){m.querySelector("[data-err]").textContent="Digite o nome.";return}const er=ok(n);if(er){m.querySelector("[data-err]").textContent=er;return}save();m.remove();render()}})}
+function editDistrito(){const c=cur();const m=document.createElement("div");m.className="modal-bg";m.innerHTML=`<div class="modal"><div class="hdr"><h1>Editar distrito</h1><button class="ghost" data-x>Fechar</button></div><label>Nome do distrito</label><input data-n value="${esc(c.nome)}"><label>Igreja sede</label><input data-i value="${esc(c.igreja)}"><div class="foot"><button data-x>Cancelar</button><button class="pri" data-s>Salvar</button></div></div>`;
+ document.body.appendChild(m);m.addEventListener("click",e=>{const t=e.target;if(t===m||t.hasAttribute("data-x"))return m.remove();if(t.hasAttribute("data-s")){c.nome=m.querySelector("[data-n]").value.trim()||c.nome;const ni=m.querySelector("[data-i]").value.trim();if(ni&&ni!==c.igreja){const old=c.igreja;c.igrejas[0]=ni;[...S.duplas,...S.visitas,...S.admins].forEach(x=>{if(x.igreja===old)x.igreja=ni})}c.igreja=ni||c.igreja;save();m.remove();render()}})}
+function mudarDistrito(){const c=cur(),r=resumo(S);const m=document.createElement("div");m.className="modal-bg";
+ m.innerHTML=`<div class="modal"><div class="hdr"><h1>Mudar de distrito</h1><button class="ghost" data-x>Fechar</button></div>
+ <label>Nome do novo distrito</label><input data-n placeholder="Distrito de Sumaré"><label>Igreja sede</label><input data-i placeholder="Igreja Central de Sumaré">
+ <div class="alert wa" style="margin-top:12px">O distrito <b>${esc(c.nome)}</b> será arquivado com ${r.duplas} duplas, ${r.classes} classes, ${r.alunos} alunos e ${r.bat} batismos. Os links e o acesso da recepção deixam de funcionar. O novo distrito começa vazio.</div>
+ <label class="chip" style="display:flex;gap:8px;align-items:center;border-radius:10px;padding:9px 10px;font-size:13.5px;color:var(--tx)"><input type="checkbox" data-c style="width:auto;margin:0">Entendi. Quero arquivar o distrito atual e começar do zero.</label>
+ <p class="muted" data-err style="color:var(--er)"></p><div class="foot"><button data-x>Cancelar</button><button class="pri" data-s>Criar novo distrito</button></div></div>`;
+ document.body.appendChild(m);m.addEventListener("click",e=>{const t=e.target;if(t===m||t.hasAttribute("data-x"))return m.remove();
+  if(t.hasAttribute("data-s")){const n=m.querySelector("[data-n]").value.trim(),ig=m.querySelector("[data-i]").value.trim(),err=m.querySelector("[data-err]");
+   if(!n||!ig){err.textContent="Preencha o nome do distrito e a igreja sede.";return}if(!m.querySelector("[data-c]").checked){err.textContent="Marque a confirmação.";return}
+   const eu=V.user||S.admins.find(a=>a.papel==="Admin master");c.status="arquivado";c.fim=d(0).slice(0,7);
+   const id="dist"+uid();DB.distritos.push({id,nome:n,igreja:ig,igrejas:[ig],inicio:d(0).slice(0,7),fim:"",status:"ativo",dados:{duplas:[],alunos:[],visitas:[],admins:[{...eu,id:uid(),papel:"Admin master",igreja:ig}],mig3:true}});V.igr="";
+   DB.atual=id;S=cur().dados;V.user=S.admins[0];V.fdupla="";V.dupla="";save();m.remove();V.tab="painel";render();toast("Novo distrito criado. Comece cadastrando as duplas.")}})}
+function reabrirDist(id){const x=DB.distritos.find(z=>z.id===id);ask(`Voltar para ${x.nome}? O distrito atual (${cur().nome}) será arquivado.`,()=>{const c=cur();c.status="arquivado";c.fim=d(0).slice(0,7);x.status="ativo";x.fim="";DB.atual=id;S=x.dados;V.user=null;V.igr="";save();render()},"Voltar")}
+function entregarDist(id){const x=DB.distritos.find(z=>z.id===id);const m=document.createElement("div");m.className="modal-bg";m.innerHTML=`<div class="modal"><div class="hdr"><h1>Entregar ${esc(x.nome)}</h1><button class="ghost" data-x>Fechar</button></div><p class="sub">O próximo pastor recebe o acesso de master a este distrito, com todo o histórico, e pode continuar de onde parou.</p><label>Nome</label><input data-n><label>E-mail</label><input data-e type="email"><p class="muted" data-err style="color:var(--er)"></p><div class="foot"><button data-x>Cancelar</button><button class="pri" data-s>Entregar</button></div></div>`;
+ document.body.appendChild(m);m.addEventListener("click",e=>{const t=e.target;if(t===m||t.hasAttribute("data-x"))return m.remove();if(t.hasAttribute("data-s")){const n=m.querySelector("[data-n]").value.trim(),em=m.querySelector("[data-e]").value.trim();if(!n||!/.+@.+\..+/.test(em)){m.querySelector("[data-err]").textContent="Preencha nome e e-mail.";return}
+  x.dados.admins.push({id:uid(),nome:n,email:em,papel:"Admin master",ativo:true});x.entregue=n;save();m.remove();render();toast("Acesso enviado ao próximo pastor")}})}
+function exportarDist(id){const x=DB.distritos.find(z=>z.id===id);const s0=S;S=x.dados;try{exportar()}finally{S=s0}}
+
+function aAdmins(){const L=f=>S.admins.filter(f);const mst=!V.user||V.user.papel==="Admin master";
+ const linha=x=>`<div class="row"><div style="min-width:0"><div class="nm">${esc(x.nome)}</div><div class="sub">${esc(x.email)} · ${x.papel==="Admin master"?"Pastor":esc(x.papel)}${x.igreja?" · "+esc(curto(x.igreja)):""}</div></div>
+  <div style="display:flex;gap:6px;align-items:center">${x.papel==="Admin master"?`<span class="chip on">Master</span>`:""}${mst&&x.id!==(V.user?.id||"a1")?`<button class="sm" onclick="removerUser('${x.id}')">Remover</button>`:""}</div></div>`;
+ return `<div class="card"><div class="hdr" style="margin:0 0 6px"><div class="nm">Admins</div>${mst?`<button class="sm pri" onclick="novoAdmin('Admin')">+ Admin</button>`:""}</div>
+ ${L(a=>a.papel!=="Recepção").map(linha).join("")}
+ <p class="muted" style="margin-top:10px">Só o pastor (admin master) adiciona ou remove admins e pessoas da recepção. O acesso de master passa para outro pastor só na aba Distrito, ao entregar o distrito.</p></div>
+ <div class="card"><div class="hdr" style="margin:0 0 6px"><div class="nm">Recepção</div>${mst?`<button class="sm pri" onclick="novoAdmin('Recepção')">+ Recepção</button>`:""}</div>
+ ${L(a=>a.papel==="Recepção").map(linha).join("")||`<p class="muted">Ninguém da recepção cadastrado.</p>`}
+ <p class="muted" style="margin-top:10px">A recepção entra com e-mail e senha, só cadastra visitas e vê as que foram registradas. Não vê alunos nem duplas.</p></div>
+ <p class="muted">Cada pessoa adicionada recebe por e-mail um link para criar a própria senha.</p>`}
+function removerUser(id){const u=S.admins.find(a=>a.id===id);if(u.papel==="Admin master"&&S.admins.filter(a=>a.papel==="Admin master").length<2)return ask("Precisa ficar pelo menos um admin master.");ask("Remover o acesso de "+u.nome+"?",()=>{S.admins=S.admins.filter(a=>a.id!==id);save();render()},"Remover")}
+
+const STV={pendente:["Aguardando dupla","s-aceitou"],delegada:["Com a dupla","s-estudando"],arquivada:["Arquivada","s-pausado"]};
+function visCard(v,admin){const dp=dupla(v.dupla);
+ return `<div class="row" style="display:block"><div style="display:flex;justify-content:space-between;gap:8px;align-items:center"><span class="nm">${esc(v.nome)}</span>
+  <span class="chip ${STV[v.status][1]}">${STV[v.status][0]}${v.status==="delegada"&&dp?" "+esc(dp.cod):""}</span></div>
+  <div class="sub">${esc(curto(igrDe(v)))} · visitou em ${fmtD(v.data)}${v.primeira?" · 1ª vez":""}${v.bairro?" · "+esc(v.bairro):""}${v.tel?" · "+esc(v.tel):""}</div>
+  <div class="sub">${esc(v.como)}${v.convidou?" · convidado por "+esc(v.convidou):""}</div>
+  ${v.inter.length?`<div style="margin-top:4px">${v.inter.map(i=>`<span class="chip">${esc(i)}</span>`).join("")}</div>`:""}
+  ${v.pedido?`<div class="sub" style="margin-top:4px">Pedido de oração: ${esc(v.pedido)}</div>`:""}
+  ${!v.autoriza?`<div class="sub" style="color:var(--er);margin-top:4px">Não autorizou contato</div>`:""}
+  ${admin&&v.status==="pendente"?`<div class="two" style="margin-top:8px"><select id="sd-${v.id}">${ativas().slice().sort((a,b)=>(igrDe(b)===igrDe(v))-(igrDe(a)===igrDe(v))).map(x=>{const n=S.alunos.filter(a=>a.dupla===x.id&&["estudando","decisao","aceitou","lista"].includes(a.sit)).length;return `<option value="${x.id}">${esc(x.cod)} · ${esc(isC(x)?x.un:x.m1)} · ${esc(curto(igrDe(x)))} (${n} nomes)</option>`}).join("")}</select>
+   <select id="ss-${v.id}">${Object.keys(SERIES).map(k=>`<option value="${k}">${SERIES[k].n}</option>`).join("")}</select></div>
+   <div style="display:flex;gap:6px;margin-top:8px"><button class="sm pri" onclick="delegar('${v.id}')">Delegar</button><button class="sm" onclick="arquivarVisita('${v.id}')">Arquivar</button></div>`:""}</div>`}
+
+function aVisitas(){const pend=S.visitas.filter(v=>v.status==="pendente"),out=S.visitas.filter(v=>v.status!=="pendente");
+ return `<div style="display:flex;gap:8px;margin-bottom:12px"><button class="pri" onclick="editVisita()">+ Visita</button></div>
+ <div class="card"><div class="nm" style="margin-bottom:4px">Aguardando dupla · ${pend.length}</div>
+ <p class="sub" style="margin:0 0 6px">Cadastradas pela recepção. Escolha a dupla ou classe e a série: o nome entra na lista com o aviso de visita nova.</p>
+ ${pend.map(v=>visCard(v,true)).join("")||`<p class="muted">Nenhuma visita esperando.</p>`}</div>
+ <div class="card"><div class="nm" style="margin-bottom:4px">Já encaminhadas</div>${out.map(v=>visCard(v,true)).join("")||`<p class="muted">Nenhuma ainda.</p>`}</div>`}
+
+function delegar(id){const v=S.visitas.find(x=>x.id===id);const dp=document.getElementById("sd-"+id).value,se=document.getElementById("ss-"+id).value;
+ const go_=()=>{const obs=[v.inter.length?"Interesse: "+v.inter.join(", "):"",v.pedido?"Pedido: "+v.pedido:"",v.convidou?"Convidado por "+v.convidou:""].filter(Boolean).join(". ");
+  S.alunos.push({id:uid(),deleg:d(0),dupla:dp,nome:v.nome,tel:v.tel,bairro:v.bairro,origem:"Visita (recepção)",sit:"lista",serie:se,lic:0,prox:"",ini:"",aceitou:"",bat:"",ato:"",pos:[false,false,false],obs:"Visitou em "+fmtD(v.data)+". "+obs,novo:true,visita:v.id});
+  v.status="delegada";v.dupla=dp;v.em=d(0);save();render();toast(`${v.nome} enviada para ${titEq(dupla(dp))}`)};
+ const tmp={id:"tmp",dupla:dp,nome:v.nome,tel:v.tel};const jaAqui=S.alunos.find(b=>b.dupla===dp&&mesmo(tmp,b));
+ if(jaAqui)return ask(`${v.nome} já está na lista de ${titEq(dupla(dp))}. Escolha outra dupla ou classe, ou arquive a visita.`);
+ const o=outros(tmp);const go2=()=>o.length?ask(`${v.nome} já é atendido(a) por ${ondeTxt(o)}. Delegar mesmo assim?`,go_,"Delegar"):go_();
+ if(!v.autoriza)ask(v.nome+" não autorizou contato. Delegar mesmo assim?",go2,"Delegar");else go2()}
+function arquivarVisita(id){ask("Arquivar esta visita sem enviar para uma dupla?",()=>{S.visitas.find(x=>x.id===id).status="arquivada";save();render()},"Arquivar")}
+
+function vRecep(){const meus=S.visitas.slice().sort((a,b)=>b.data>a.data?1:-1).slice(0,12);
+ return `<div class="wrap phone"><div class="hdr"><div><h1>Recepção</h1><div class="sub">Cadastro de visitas · ${esc(IG())}</div></div><button class="sm" onclick="go('login-admin')">Sair</button></div>
+ <div class="card">${formVisita()}</div>
+ <div class="card"><div class="nm" style="margin-bottom:4px">Visitas registradas</div>${meus.map(v=>visCard(v,false)).join("")}</div></div>`}
+
+function formVisita(){return `<form id="fv" onsubmit="event.preventDefault();salvarVisita(this)">
+ <div class="nm">Nova visita</div>
+ <label>Igreja visitada</label>${selIgr('name="igreja"',V.user?.igreja)}
+ <label>Nome</label><input name="nome" placeholder="Nome da pessoa ou da família">
+ <div class="two"><div><label>WhatsApp</label><input name="tel" inputmode="tel" placeholder="19 99999-9999"></div><div><label>Bairro</label><input name="bairro" placeholder="Jd. Amanda"></div></div>
+ <div class="two"><div><label>Data da visita</label><input name="data" type="date" value="${d(0)}"></div><div><label>Veio antes?</label><select name="primeira"><option value="1">1ª vez</option><option value="0">Já veio antes</option></select></div></div>
+ <label>Como conheceu a igreja</label><select name="como">${COMO.map(c=>`<option>${c}</option>`).join("")}</select>
+ <label>Quem convidou (se alguém)</label><input name="convidou" placeholder="Nome do membro">
+ <label>Interesse</label><div>${INTER.map(i=>`<label class="chip" style="display:inline-flex;gap:5px;align-items:center;margin:2px 3px 2px 0;font-size:13px;color:var(--tx)"><input type="checkbox" name="inter" value="${i}" style="width:auto;margin:0">${i}</label>`).join("")}</div>
+ <label>Pedido de oração</label><textarea name="pedido" rows="2" placeholder="Opcional"></textarea>
+ <label class="chip" style="display:flex;gap:8px;align-items:center;margin-top:10px;border-radius:10px;padding:9px 10px;font-size:13.5px;color:var(--tx)"><input type="checkbox" name="autoriza" checked style="width:auto;margin:0">A pessoa autorizou receber contato da igreja</label>
+ <p class="muted" data-err style="color:var(--er)"></p>
+ <button class="pri" style="width:100%;margin-top:6px">Registrar visita</button></form>`}
+
+function salvarVisita(f){const g=n=>f.elements[n].value.trim();if(!g("nome")){f.querySelector("[data-err]").textContent="Digite o nome.";return}
+ S.visitas.push({id:uid(),nome:g("nome"),tel:g("tel"),bairro:g("bairro"),data:g("data")||d(0),primeira:g("primeira")==="1",como:g("como"),convidou:g("convidou"),
+  inter:[...f.querySelectorAll("[name=inter]:checked")].map(x=>x.value),pedido:g("pedido"),autoriza:f.elements.autoriza.checked,status:"pendente",dupla:"",em:"",igreja:g("igreja"),por:V.view==="admin"?"Admin":"Recepção"});
+ save();document.querySelector(".modal-bg")?.remove();render();toast("Visita registrada. Os admins vão encaminhar para uma dupla.")}
+
+function editVisita(){const m=document.createElement("div");m.className="modal-bg";m.innerHTML=`<div class="modal"><div class="hdr"><h1>Registrar visita</h1><button class="ghost" data-x>Fechar</button></div>${formVisita()}</div>`;
+ document.body.appendChild(m);m.addEventListener("click",e=>{if(e.target===m||e.target.hasAttribute("data-x"))m.remove()})}
+
+function novoAdmin(papel){papel=papel||"Admin";const m=document.createElement("div");m.className="modal-bg";m.innerHTML=`<div class="modal"><div class="hdr"><h1>${papel==="Recepção"?"Nova pessoa da recepção":"Novo admin"}</h1><button class="ghost" data-x>Fechar</button></div><label>Nome</label><input data-n placeholder="Nome completo"><label>E-mail</label><input data-e type="email" placeholder="nome@gmail.com"><label>Igreja (membro de)</label>${selIgr("data-ig")}<p class="muted" data-err style="color:var(--er)"></p><div class="foot"><button data-x>Cancelar</button><button class="pri" data-s>Adicionar</button></div></div>`;document.body.appendChild(m);m.addEventListener("click",e=>{const t=e.target;if(t===m||t.hasAttribute("data-x"))return m.remove();if(t.hasAttribute("data-s")){const n=m.querySelector("[data-n]").value.trim(),em=m.querySelector("[data-e]").value.trim();if(!n||!/.+@.+\..+/.test(em)){m.querySelector("[data-err]").textContent="Preencha nome e um e-mail válido.";return}if(S.admins.some(a=>a.email.toLowerCase()===em.toLowerCase())){m.querySelector("[data-err]").textContent="Esse e-mail já tem acesso.";return}S.admins.push({id:uid(),nome:n,email:em,papel,igreja:m.querySelector("[data-ig]").value,ativo:true});save();m.remove();render();toast("Acesso criado. A pessoa recebe o link para criar a senha.")}})}
+
+function editDupla(id,tipo){
+ const novo=!id;const cl=novo?tipo==="classe":isC(dupla(id));const nx=S.duplas.filter(x=>isC(x)===cl).length+1;
+ const x=novo?{id:uid(),tipo:cl?"classe":"dupla",cod:(cl?"C":"D")+String(nx).padStart(2,"0"),m1:"",m2:"",tel:"",un:"",tok:uid()+uid()}:{...dupla(id)};
+ const m=document.createElement("div");m.className="modal-bg";
+ m.innerHTML=`<div class="modal"><div class="hdr"><h1>${novo?(cl?"Nova classe bíblica":"Nova dupla"):(cl?"Editar classe":"Editar dupla")}</h1><button class="ghost" data-x>Fechar</button></div>
+ <div class="two"><div><label>Código</label><input data-f="cod" value="${esc(x.cod)}"></div><div><label>${cl?"Classe":"Unidade de ação"}</label><input data-f="un" value="${esc(x.un)}" placeholder="${cl?"Escola Sabatina":"Betel"}" ${cl?'list="lcl"':""}>${cl?`<datalist id="lcl">${CLASSES.map(c=>`<option value="${c}">`).join("")}</datalist>`:""}</div></div>
+ <div class="two"><div><label>${cl?"Instrutor":"Membro 1"}</label><input data-f="m1" value="${esc(x.m1)}"></div><div><label>${cl?"Auxiliar (opcional)":"Membro 2"}</label><input data-f="m2" value="${esc(x.m2)}"></div></div>
+ <label>Igreja (membro de)</label>${selIgr('data-f="igreja"',x.igreja)}
+ <label>WhatsApp para enviar o link</label><input data-f="tel" value="${esc(x.tel)}" placeholder="19 99999-9999">
+ <p class="muted" data-err style="color:var(--er)"></p>
+ <div class="foot">${!novo?`<button class="ghost" style="color:var(--er);margin-right:auto" data-del>Remover</button>`:""}<button data-x>Cancelar</button><button class="pri" data-save>Salvar</button></div></div>`;
+ document.body.appendChild(m);
+ m.addEventListener("click",e=>{const t=e.target;if(t===m||t.hasAttribute("data-x"))return m.remove();
+  if(t.hasAttribute("data-del")){if(S.alunos.some(a=>a.dupla===x.id))return ask(`Essa ${cl?"classe":"dupla"} tem alunos. Passe os alunos para outra antes de remover.`);S.duplas=S.duplas.filter(d=>d.id!==x.id);save();m.remove();render();return}
+  if(t.hasAttribute("data-save")){m.querySelectorAll("[data-f]").forEach(el=>x[el.dataset.f]=el.value.trim());
+   if(cl?(!x.m1||!x.un):(!x.m1||!x.m2)){m.querySelector("[data-err]").textContent=cl?"Preencha a classe e o instrutor.":"Preencha os dois membros.";return}
+   if(S.duplas.some(d=>d.id!==x.id&&d.cod===x.cod)){m.querySelector("[data-err]").textContent="Esse código já existe.";return}
+   const i=S.duplas.findIndex(d=>d.id===x.id);if(i<0)S.duplas.push(x);else S.duplas[i]=x;save();m.remove();render();if(novo)verLink(x.id)}});
+}
+
+function verLink(id){const x=dupla(id);const l=linkDupla(x);
+ const msg=`Olá, ${pessoas(x)}! Este é o link da ${titEq(x)} para registrar os estudos bíblicos da ${IG()}. Guarde-o e não repasse: ${l}`;
+ const m=document.createElement("div");m.className="modal-bg";
+ m.innerHTML=`<div class="modal"><div class="hdr"><h1>Link · ${esc(titEq(x))}</h1><button class="ghost" data-x>Fechar</button></div>
+ <p class="sub">${esc(pessoas(x))} ${x.m2?"entram":"entra"} por este link, sem senha. Se vazar ou trocar de celular, gere um novo: o antigo para de funcionar na hora.</p>
+ <div class="link">${esc(l)}</div>
+ <div class="foot" style="flex-wrap:wrap"><button data-new style="margin-right:auto">Gerar novo link</button><button data-copy>Copiar</button>
+ <a class="pri" style="text-decoration:none;padding:9px 12px;border-radius:10px;background:var(--ac);color:#fff" target="_blank" href="https://wa.me/55${esc((x.tel||"").replace(/\D/g,""))}?text=${encodeURIComponent(msg)}">Enviar no WhatsApp</a></div></div>`;
+ document.body.appendChild(m);
+ m.addEventListener("click",e=>{const t=e.target;if(t===m||t.hasAttribute("data-x"))return m.remove();
+  if(t.hasAttribute("data-copy"))copiar(l);
+  if(t.hasAttribute("data-new")){x.tok=uid()+uid();save();m.remove();verLink(id);toast("Novo link gerado. O anterior não funciona mais.")}});
+}
+
+const CSVH=["tipo","codigo","membro1_ou_instrutor","membro2_ou_auxiliar","whatsapp","unidade_ou_classe","igreja"];
+function baixarModelo(){dl("modelo_duplas_ICH_2027.csv","﻿"+CSVH.join(";")+"\ndupla;D10;Maria Souza;Joana Lima;19999990000;Betel;"+IGS()[0]+"\nclasse;C10;Pedro Alves;;19999990001;Desbravadores;"+IGS()[0]+"\n")}
+function dl(n,t){t=t.replace(/^\ufeff/,"");const m=document.createElement("div");m.className="modal-bg";m.innerHTML=`<div class="modal"><div class="hdr"><h1>${esc(n)}</h1><button class="ghost" data-x>Fechar</button></div><p class="sub">No app real este botão baixa o arquivo. Aqui no protótipo, copie e cole no Excel ou no Google Planilhas.</p><textarea rows="8" readonly style="font-family:ui-monospace,Menlo,monospace;font-size:12px">${esc(t)}</textarea><div class="foot"><button class="pri" data-c>Copiar</button></div></div>`;document.body.appendChild(m);m.addEventListener("click",e=>{const x=e.target;if(x===m||x.hasAttribute("data-x"))m.remove();if(x.hasAttribute("data-c"))copiar(t)})}
+function importar(inp){const f=inp.files[0];if(!f)return;f.text().then(t=>{const ls=t.replace(/^﻿/,"").split(/\r?\n/).filter(Boolean);
+ const sep=ls[0].includes(";")?";":",";const h=ls[0].toLowerCase().split(sep).map(s=>s.trim());let n=0,erros=[],avisos=[];
+ ls.slice(1).forEach((ln,i)=>{const c=ln.split(sep);const g=k=>(c[h.indexOf(k)]||"").trim();
+  const cl=/class/i.test(g("tipo")),m1=g("membro1_ou_instrutor")||g("membro1"),m2=g("membro2_ou_auxiliar")||g("membro2"),un=g("unidade_ou_classe")||g("unidade");
+  if(!m1||(!cl&&!m2)||(cl&&!un)){erros.push(i+2);return}
+  const cod=g("codigo")||(cl?"C":"D")+String(S.duplas.filter(x=>isC(x)===cl).length+1).padStart(2,"0");
+  if(S.duplas.some(d=>d.cod===cod)){erros.push(i+2);return}
+  const ig=IGS().find(i=>norm(i)===norm(g("igreja")))||IGS()[0];if(g("igreja")&&norm(ig)!==norm(g("igreja")))avisos.push(i+2);S.duplas.push({id:uid(),tipo:cl?"classe":"dupla",cod,m1,m2,tel:g("whatsapp"),un,igreja:ig,tok:uid()+uid()});n++});
+ save();render();ask(`${n} dupla(s) ou classe(s) importada(s).`+(erros.length?` Linhas ignoradas (faltando nome, classe ou código repetido): ${erros.join(", ")}.`:"")+(avisos.length?` Igreja não encontrada nas linhas ${avisos.join(", ")}: ficaram na sede. Cadastre a igreja na aba Distrito e corrija.`:""))});inp.value=""}
+function exportar(){const H=["dupla","unidade","aluno","whatsapp","bairro","origem","situacao","licao","licao_atual","inicio_estudo","proximo_contato","ato","data_ato","pos7","pos30","pos90","obs"];
+ const q=v=>`"${String(v??"").replace(/"/g,'""')}"`;
+ dl("estudos_biblicos_ICH_2027.csv","﻿"+H.join(";")+"\n"+S.alunos.map(a=>{const x=dupla(a.dupla)||{};return [x.cod,x.un,a.nome,a.tel,a.bairro,a.origem,SIT[a.sit],SERIES[a.serie].n,a.lic,a.ini,a.prox,a.ato,a.bat,a.pos[0]?"sim":"",a.pos[1]?"sim":"",a.pos[2]?"sim":"",a.obs].map(q).join(";")}).join("\n"))}
+
+function go(v){V.view=v;V.filtro="todos";if(v==="admin")V.tri=triAtual();render();scrollTo(0,0)}
+document.querySelectorAll(".proto [data-v]").forEach(b=>b.onclick=()=>go(b.dataset.v));
+$("#pDupla").onchange=e=>{V.dupla=e.target.value;render()};
+$("#pReset").onclick=()=>ask("Apagar as edições e voltar aos dados de exemplo?",()=>{DB=novoDB();S=cur().dados;migrar();V.user=null;V.igr="";save();go("dupla")},"Restaurar");
+const h=location.hash.match(/d=([\w]+)/);if(h){const x=S.duplas.find(d=>d.tok===h[1]);if(x){V.dupla=x.id;V.view="login-dupla"}}
+render();
+</script>
+</body>
+</html>

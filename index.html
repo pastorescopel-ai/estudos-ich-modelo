@@ -160,6 +160,7 @@ DB.distritos.forEach(x=>{if(!x.igrejas){x.igrejas=x.id==="dist1"?IGEX.slice():[x
 let S=cur().dados;
 function migrar(){if(S.mig3)return;if(!S.visitas)S.visitas=seedVisitas();S.alunos.forEach(a=>{if(a.novo&&a.origem==="Visita (recepção)"&&!a.deleg)a.deleg=d(-5)});if(!S.duplas.some(x=>x.tipo==="classe")){S.duplas.push(...seedClasses());S.alunos.push(...seedAlunosClasses())}if(!S.admins.some(a=>a.papel==="Recepção"))S.admins.push({id:"r1",nome:"(exemplo) Equipe da recepção",email:"recepcao@exemplo.com",papel:"Recepção",ativo:true});S.mig3=true}
 migrar();
+function semWhatsIni(){let k=0;(DB.distritos||[]).forEach(x=>(x.dados.alunos||[]).forEach(a=>{if(a.semWhats!==undefined)return;if(a.tel){a.semWhats=false;return}k++;if(k%5===0)a.semWhats=true;else{a.semWhats=false;a.tel=fmtTel("1997"+String(3100000+k*7919).slice(-7))}}));save()}
 const IG=()=>cur().igreja,DN=()=>cur().nome,IGS=()=>cur().igrejas;
 const igrDe=x=>(x&&x.igreja)||IGS()[0];
 const curto=n=>String(n||"").replace(/^Igreja\s+/i,"");
@@ -281,7 +282,7 @@ function rowAluno(a,admin){
  const s=SERIES[a.serie];const act=["estudando","decisao"].includes(a.sit);
  const pb=a.lic?`<div style="display:flex;align-items:center;gap:8px;margin-top:4px"><div style="flex:1;height:5px;background:#ebe8e1;border-radius:3px"><div style="width:${Math.round(a.lic/s.t*100)}%;height:5px;background:${a.sit==="batizado"?"#3b6d11":"var(--ac)"};border-radius:3px"></div></div><span class="sub" style="white-space:nowrap">${a.lic}/${s.t}</span></div>`:"";
  const acts=[!admin&&act&&a.lic<s.t?`<button class="sm" onclick="maisLicao('${a.id}')">+ Encontro</button>`:"",
-  a.tel?`<a class="sm" style="text-decoration:none;border:1px solid var(--bd);border-radius:var(--r);padding:5px 9px;font-size:13px;color:var(--ok)" target="_blank" href="https://wa.me/55${esc(a.tel.replace(/\D/g,""))}">WhatsApp</a>`:""].filter(Boolean).join("");
+  a.tel?`<a class="sm" style="text-decoration:none;border:1px solid var(--bd);border-radius:var(--r);padding:5px 9px;font-size:13px;color:var(--ok)" target="_blank" href="https://wa.me/55${esc(a.tel.replace(/\D/g,""))}">WhatsApp</a>`:`<span class="chip" style="font-size:12px;${a.semWhats?"color:var(--mu,#5f5e5a)":"color:var(--er);border-color:var(--er)"}">${a.semWhats?"Sem WhatsApp":"Falta o WhatsApp"}</span>`].filter(Boolean).join("");
  return `<div class="row" style="display:block"><div style="cursor:pointer" onclick="editAluno('${a.id}')">
   <div style="display:flex;justify-content:space-between;gap:8px;align-items:center"><span class="nm">${esc(a.nome)}${a.novo?` <span class="chip" style="background:var(--ac);color:#fff;border-color:var(--ac)">Nova</span>`:""}</span>${V.filtro!=="todos"?sitChip(a.sit):`<span style="color:var(--tx3)">›</span>`}</div>
   <div class="sub">${esc(s.n)}${admin?" · "+esc(dupla(a.dupla)?.cod||""):""}</div>${pb}
@@ -302,7 +303,7 @@ function histDe(a){if(a.hist)return a.hist;const h=[];
  if(a.sit==="decisao")h.push({d:d(-2),t:"Manifestou o desejo de ser batizado(a)"});
  if(a.sit==="pausado")h.push({d:d(-10),t:"Estudos pausados",n:a.obs});
  if(a.bat)h.push({d:a.bat,t:(a.ato||"Batismo")+" realizado"});
- [7,30,90].forEach((n,i)=>{if(a.pos&&a.pos[i]&&a.bat)h.push({d:addD(a.bat,n),t:`Acompanhamento de ${n} dias feito`})});
+ [7,30,90].forEach((n,i)=>{if(a.pos&&a.pos[i]&&a.bat)h.push({d:addD(a.bat,n)>d(0)?d(0):addD(a.bat,n),t:`Acompanhamento de ${n} dias feito`})});
  a.hist=h;return h}
 function addHist(a,t,n,dd){histDe(a);a.hist.push({d:dd||d(0),t,n:n||""})}
 function painelAcomp(a){const s=SERIES[a.serie],h=histDe(a).map((e,i)=>({...e,i})).sort((x,y)=>y.d>x.d?1:y.d<x.d?-1:y.i-x.i);
@@ -339,8 +340,9 @@ function editAluno(id){
  ${!novo?painelAcomp(a)+`<div class="nm" style="margin-top:12px">Dados do aluno</div>`:""}
  ${V.view==="admin"?`<label>Dupla ou classe</label><select data-f="dupla">${S.duplas.filter(x=>!x.fim||x.id===a.dupla).map(x=>`<option value="${x.id}" ${x.id===a.dupla?"selected":""}>${esc(nomeDupla(x))}</option>`).join("")}</select>`:""}
  <label>Nome</label><input data-f="nome" value="${esc(a.nome)}" placeholder="Maria Oliveira">
- <div class="two"><div><label>WhatsApp</label><input data-f="tel" inputmode="tel" data-tel maxlength="15" autocomplete="tel" placeholder="(19) 99999-9999" value="${esc(fmtTel(a.tel))}"></div>
+ <div class="two"><div><label>WhatsApp${a.semWhats?"":` <span style="color:var(--er)">*</span>`}</label><input data-f="tel" inputmode="tel" data-tel maxlength="15" autocomplete="tel" ${a.semWhats?'disabled placeholder="Sem WhatsApp" style="background:#f1efe8"':'placeholder="(19) 99999-9999"'} value="${esc(fmtTel(a.tel))}"></div>
  <div><label>Bairro</label><input data-f="bairro" value="${esc(a.bairro)}" placeholder="Jd. Amanda"></div></div>
+ <button class="chip ${a.semWhats?"on":""}" data-sw style="margin-top:6px">${a.semWhats?"✓ ":""}Não tem WhatsApp</button>${a.semWhats?`<span class="sub" style="margin-left:6px">Combine o contato pessoalmente ou por um familiar.</span>`:""}
  <label>De onde veio o contato</label><select data-f="origem">${ORIG.map(o=>`<option ${o===a.origem?"selected":""}>${o}</option>`).join("")}</select>
  <label>Situação</label><div>${Object.keys(SIT).map(k=>`<button class="chip ${a.sit===k?"on":""}" data-sit="${k}">${SIT[k]}</button>`).join("")}</div>
  <label>Lição que vai usar</label><div>${Object.keys(SERIES).map(k=>`<button class="chip ${a.serie===k?"on":""}" data-serie="${k}">${SERIES[k].n} (${SERIES[k].t})</button>`).join("")}</div>
@@ -359,6 +361,7 @@ function editAluno(id){
  m.addEventListener("click",e=>{const t=e.target;
   if(t===m||t.hasAttribute("data-x")){m.remove();return}
   if(t.hasAttribute("data-enc")){m.remove();registrarEncontro(a.id);return}
+  if(t.hasAttribute("data-sw")){sync();a.semWhats=!a.semWhats;if(a.semWhats)a.tel="";draw();if(!a.semWhats)m.querySelector("[data-f=tel]")?.focus();return}
   if(t.dataset.sit){sync();const ant=a.sit;a.sit=t.dataset.sit;
    if(a.sit==="aceitou"&&!a.aceitou)a.aceitou=d(0);
    if(["estudando","decisao"].includes(a.sit)&&!a.ini){a.ini=d(0);if(!a.lic)a.lic=1}
@@ -368,7 +371,7 @@ function editAluno(id){
   if(t.dataset.pos){sync();a.pos[+t.dataset.pos]=!a.pos[+t.dataset.pos];draw();return}
   if(t.hasAttribute("data-del")){ask("Remover "+a.nome+"?",()=>{S.alunos=S.alunos.filter(x=>x.id!==a.id);save();m.remove();render()},"Remover");return}
   if(t.hasAttribute("data-save")){sync();if(!a.nome.trim()){m.querySelector("[data-err]").textContent="Digite o nome.";return}
-   if(telErro(a.tel)){m.querySelector("[data-err]").textContent=telErro(a.tel);return}{const ed=errosDt(m);if(ed){m.querySelector("[data-err]").textContent=ed;return}}a.tel=fmtTel(a.tel);
+   if(!a.semWhats&&!dig(a.tel)){m.querySelector("[data-err]").textContent="Informe o WhatsApp do aluno ou marque “Não tem WhatsApp”.";return}if(a.semWhats)a.tel="";if(telErro(a.tel)){m.querySelector("[data-err]").textContent=telErro(a.tel);return}{const ed=errosDt(m);if(ed){m.querySelector("[data-err]").textContent=ed;return}}a.tel=fmtTel(a.tel);
    const err=m.querySelector("[data-err]"),orig=S.alunos.find(x=>x.id===a.id);
    const rep_=S.alunos.find(b=>b.dupla===a.dupla&&mesmo(a,b));
    if(rep_){err.textContent=`${rep_.nome} já está cadastrado(a) nesta ${isC(dupla(a.dupla))?"classe":"dupla"}${dig(rep_.tel)&&dig(rep_.tel)===dig(a.tel)?" com o mesmo WhatsApp":""}. Abra o cadastro existente em vez de criar outro.`;return}
@@ -573,7 +576,7 @@ function aVisitas(){const pend=S.visitas.filter(v=>v.status==="pendente"),out=S.
 
 function delegar(id){const v=S.visitas.find(x=>x.id===id);const dp=document.getElementById("sd-"+id).value,se=document.getElementById("ss-"+id).value;
  const go_=()=>{const obs=[v.inter.length?"Interesse: "+v.inter.join(", "):"",v.pedido?"Pedido: "+v.pedido:"",v.convidou?"Convidado por "+v.convidou:""].filter(Boolean).join(". ");
-  S.alunos.push({id:uid(),deleg:d(0),hist:[{d:v.data,t:"Visitou a igreja · "+curto(igrDe(v))},{d:d(0),t:"Encaminhado(a) pela coordenação a "+titEq(dupla(dp))}],dupla:dp,nome:v.nome,tel:v.tel,bairro:v.bairro,origem:"Visita (recepção)",sit:"lista",serie:se,lic:0,prox:"",ini:"",aceitou:"",bat:"",ato:"",pos:[false,false,false],obs:"Visitou em "+fmtD(v.data)+". "+obs,novo:true,visita:v.id});
+  S.alunos.push({id:uid(),deleg:d(0),hist:[{d:v.data,t:"Visitou a igreja · "+curto(igrDe(v))},{d:d(0),t:"Encaminhado(a) pela coordenação a "+titEq(dupla(dp))}],dupla:dp,nome:v.nome,tel:v.tel,semWhats:!dig(v.tel),bairro:v.bairro,origem:"Visita (recepção)",sit:"lista",serie:se,lic:0,prox:"",ini:"",aceitou:"",bat:"",ato:"",pos:[false,false,false],obs:"Visitou em "+fmtD(v.data)+". "+obs,novo:true,visita:v.id});
   v.status="delegada";v.dupla=dp;v.em=d(0);save();render();toast(`${v.nome} enviada para ${titEq(dupla(dp))}`)};
  const tmp={id:"tmp",dupla:dp,nome:v.nome,tel:v.tel};const jaAqui=S.alunos.find(b=>b.dupla===dp&&mesmo(tmp,b));
  if(jaAqui)return ask(`${v.nome} já está na lista de ${titEq(dupla(dp))}. Escolha outra dupla ou classe, ou arquive a visita.`);
@@ -660,14 +663,14 @@ function importar(inp){const f=inp.files[0];if(!f)return;f.text().then(t=>{const
  save();render();ask(`${n} dupla(s) ou classe(s) importada(s).`+(erros.length?` Linhas ignoradas (faltando nome, classe ou código repetido): ${erros.join(", ")}.`:"")+(avisos.length?` Igreja não encontrada nas linhas ${avisos.join(", ")}: ficaram na sede. Cadastre a igreja na aba Distrito e corrija.`:""))});inp.value=""}
 function exportar(){const H=["dupla","unidade","aluno","whatsapp","bairro","origem","situacao","licao","licao_atual","inicio_estudo","proximo_contato","ato","data_ato","pos7","pos30","pos90","obs"];
  const q=v=>`"${String(v??"").replace(/"/g,'""')}"`;
- dl("estudos_biblicos_ICH_2027.csv","﻿"+H.join(";")+"\n"+S.alunos.map(a=>{const x=dupla(a.dupla)||{};return [x.cod,x.un,a.nome,a.tel,a.bairro,a.origem,SIT[a.sit],SERIES[a.serie].n,a.lic,a.ini,a.prox,a.ato,a.bat,a.pos[0]?"sim":"",a.pos[1]?"sim":"",a.pos[2]?"sim":"",a.obs].map(q).join(";")}).join("\n"))}
+ dl("estudos_biblicos_ICH_2027.csv","﻿"+H.join(";")+"\n"+S.alunos.map(a=>{const x=dupla(a.dupla)||{};return [x.cod,x.un,a.nome,a.tel||(a.semWhats?"sem WhatsApp":""),a.bairro,a.origem,SIT[a.sit],SERIES[a.serie].n,a.lic,a.ini,a.prox,a.ato,a.bat,a.pos[0]?"sim":"",a.pos[1]?"sim":"",a.pos[2]?"sim":"",a.obs].map(q).join(";")}).join("\n"))}
 
 function go(v){V.view=v;V.filtro="todos";if(v==="admin")V.tri=triAtual();render();scrollTo(0,0)}
 document.querySelectorAll(".proto [data-v]").forEach(b=>b.onclick=()=>go(b.dataset.v));
 $("#pDupla").onchange=e=>{V.dupla=e.target.value;render()};
-$("#pReset").onclick=()=>ask("Apagar as edições e voltar aos dados de exemplo?",()=>{DB=novoDB();S=cur().dados;migrar();V.user=null;V.igr="";save();go("login-dupla")},"Restaurar");
+$("#pReset").onclick=()=>ask("Apagar as edições e voltar aos dados de exemplo?",()=>{DB=novoDB();S=cur().dados;migrar();semWhatsIni();V.user=null;V.igr="";save();go("login-dupla")},"Restaurar");
 const h=location.hash.match(/d=([\w]+)/);if(h){const x=S.duplas.find(d=>d.tok===h[1]);if(x){V.dupla=x.id;V.view="login-dupla"}}
-render();
+semWhatsIni();render();
 const LER=10000;let DM={i:0,on:false,pausa:false,t:null,box:null,tok:0,fase:""};
 class Parou extends Error{}
 const $$=q=>[...document.querySelectorAll(q)];

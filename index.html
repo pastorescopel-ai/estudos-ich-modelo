@@ -67,6 +67,11 @@ th{font-size:12px;color:var(--tx2);font-weight:500}
 .flt button.er b{color:var(--er)}.flt button.on.er b{color:#fff}
 .sec{font-size:12px;font-weight:600;color:var(--tx2);text-transform:none;margin:14px 0 2px}.sec:first-child{margin-top:0}
 .fab{position:fixed;right:18px;bottom:22px;border-radius:999px;padding:13px 18px;box-shadow:0 4px 14px rgba(0,0,0,.18)}
+.demo{position:fixed;left:50%;bottom:14px;transform:translateX(-50%);width:min(560px,calc(100% - 20px));background:#1c2b3a;color:#fff;border-radius:16px;padding:12px 14px 10px;z-index:40;box-shadow:0 8px 28px rgba(0,0,0,.3)}
+.demo .t{font-size:12px;color:#b5d0ea;display:flex;justify-content:space-between}.demo p{margin:4px 0 8px;font-size:15px;line-height:1.4}
+.demo .pb{height:4px;background:#2f4458;border-radius:3px;overflow:hidden;margin-bottom:8px}.demo .pb i{display:block;height:4px;background:#85b7eb;width:0}
+.demo .ctl{display:flex;gap:6px;justify-content:space-between}.demo button{background:#2f4458;color:#fff;border-color:#40586f;padding:6px 10px;font-size:13px}
+body.demo-on{padding-bottom:170px}body.demo-on .fab{bottom:170px}body.demo-on .modal-bg{align-items:flex-start;padding-top:8px}body.demo-on .modal{max-height:calc(100vh - 200px);border-radius:18px}.demo button{white-space:nowrap}
 .toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:#2c2c2a;color:#fff;padding:9px 14px;border-radius:10px;font-size:13.5px;z-index:30}
 .link{font-family:ui-monospace,Menlo,monospace;font-size:12px;background:#f1efe8;padding:6px 8px;border-radius:8px;word-break:break-all}
 </style>
@@ -79,6 +84,7 @@ th{font-size:12px;color:var(--tx2);font-weight:500}
   <button data-v="recepcao">Recepção</button>
   <button data-v="admin">Painel admin</button>
   <select id="pDupla" style="width:auto;padding:3px 6px;font-size:12px;background:#444441;color:#fff;border-color:#5f5e5a"></select>
+  <button id="pDemo" onclick="demoIniciar(0)">▶ Demonstração</button>
   <button id="pReset" title="Apagar o que foi editado e voltar aos dados de exemplo">Restaurar exemplo</button>
 </div>
 <div id="app"></div>
@@ -162,7 +168,7 @@ function comIgr(fn){return (...a)=>{if(!V.igr||!IGS().includes(V.igr))return fn(
 const save=()=>{try{localStorage.setItem(KEY3,JSON.stringify(DB))}catch(e){}};
 function ask(msg,ok,lbl){const m=document.createElement("div");m.className="modal-bg";m.innerHTML=`<div class="modal"><p style="margin:4px 0 0">${esc(msg)}</p><div class="foot">${ok?`<button data-x>Cancelar</button><button class="pri" data-ok>${esc(lbl||"Confirmar")}</button>`:`<button class="pri" data-x>Ok</button>`}</div></div>`;document.body.appendChild(m);m.addEventListener("click",e=>{const t=e.target;if(t===m||t.hasAttribute("data-x"))m.remove();if(t.hasAttribute("data-ok")){m.remove();ok()}})}
 function copiar(txt){try{navigator.clipboard.writeText(txt).then(()=>toast("Copiado"),()=>toast("Selecione o texto e copie"))}catch(e){toast("Selecione o texto e copie")}}
-let V={view:"login-admin",dupla:"d1",tab:"painel",tri:1,filtro:"todos",busca:"",fdupla:""};
+let V={view:"login-dupla",dupla:"d1",tab:"painel",tri:1,filtro:"todos",busca:"",fdupla:""};
 const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const $=s=>document.querySelector(s);
 const fmtD=s=>s?new Date(s.length>10?s:s+"T12:00").toLocaleDateString("pt-BR",{day:"2-digit",month:"2-digit"}):"";
@@ -586,9 +592,39 @@ function exportar(){const H=["dupla","unidade","aluno","whatsapp","bairro","orig
 function go(v){V.view=v;V.filtro="todos";if(v==="admin")V.tri=triAtual();render();scrollTo(0,0)}
 document.querySelectorAll(".proto [data-v]").forEach(b=>b.onclick=()=>go(b.dataset.v));
 $("#pDupla").onchange=e=>{V.dupla=e.target.value;render()};
-$("#pReset").onclick=()=>ask("Apagar as edições e voltar aos dados de exemplo?",()=>{DB=novoDB();S=cur().dados;migrar();V.user=null;V.igr="";save();go("login-admin")},"Restaurar");
+$("#pReset").onclick=()=>ask("Apagar as edições e voltar aos dados de exemplo?",()=>{DB=novoDB();S=cur().dados;migrar();V.user=null;V.igr="";save();go("login-dupla")},"Restaurar");
 const h=location.hash.match(/d=([\w]+)/);if(h){const x=S.duplas.find(d=>d.tok===h[1]);if(x){V.dupla=x.id;V.view="login-dupla"}}
 render();
+const DEMO=[
+ ["Entrada pelo link","A dupla missionária recebe um link pessoal no WhatsApp e entra sem senha. O link fica salvo no celular.",()=>{V.dupla="d1";go("login-dupla")}],
+ ["Tela da dupla","A dupla vê só os próprios alunos, a meta de 4 estudando e 8 nomes, e avisos de atraso, de retorno em 48h e de aluno atendido em outro lugar.",()=>{V.dupla="d1";go("dupla")}],
+ ["Filtros rápidos","Os botões de cima filtram a lista. Aqui, só os contatos atrasados.",()=>{V.dupla="d1";go("dupla");V.filtro="atrasado";render()}],
+ ["Cadastrar aluno","No cadastro: nome, WhatsApp, de onde veio o contato, situação, a série de lições (A Bíblia ensina, Jesus o restaurador da vida ou Ensinos de Jesus) e o próximo contato.",()=>{V.dupla="d1";go("dupla");editAluno(null)}],
+ ["Aluno repetido","O app não deixa cadastrar duas vezes a mesma pessoa na mesma dupla. Em outra dupla ou classe, ele só avisa.",()=>{V.dupla="d1";go("dupla");editAluno(null);const m=document.querySelector(".modal-bg");m.querySelector("[data-f=nome]").value="João Silva";m.querySelector("[data-save]").click();const md=m.querySelector(".modal");md.scrollTop=md.scrollHeight}],
+ ["Classe bíblica","O instrutor de classe bíblica entra do mesmo jeito, pelo link, e a classe não tem limite de alunos.",()=>{V.dupla="c1";go("dupla")}],
+ ["Login","Admins e recepção entram com e-mail e senha. Cada pessoa recebe um link para criar a própria senha.",()=>go("login-admin")],
+ ["Recepção","A recepção registra as visitas da igreja: interesse, pedido de oração e se autorizou o contato.",()=>{V.user=S.admins.find(a=>a.papel==="Recepção")||null;go("recepcao")}],
+ ["Painel do admin","O painel mostra as metas do trimestre (20, 40 e 60 estudos) e os batismos, com filtro por igreja do distrito.",()=>{V.user=S.admins.find(a=>a.papel==="Admin master")||null;V.tab="painel";go("admin")}],
+ ["Gráficos","Gráficos com os alunos de cada dupla e classe, por situação, e por série de lições. Tocar numa barra abre a lista.",()=>{V.tab="painel";go("admin");setTimeout(()=>[...document.querySelectorAll(".card")].find(c=>/Alunos por dupla/.test(c.innerText))?.scrollIntoView({behavior:"smooth"}),80)}],
+ ["Sem retorno","Quem está sem retorno há mais de 48h, separado por responsável, com o botão de cobrar no WhatsApp.",()=>{V.tab="painel";go("admin");verMet("s48")}],
+ ["Visitas","As visitas da recepção chegam aqui. O admin escolhe a dupla ou classe e delega.",()=>{V.tab="visitas";go("admin")}],
+ ["Duplas e classes","Cadastro de duplas e classes, link de cada uma, importação por planilha e o botão de finalizar.",()=>{V.tab="duplas";go("admin")}],
+ ["Relatório mensal","Resumo por dupla e classe para a reunião mensal, com exportação para planilha.",()=>{V.tab="relatorio";go("admin")}],
+ ["Admins","Só o pastor (admin master) cadastra admins e a recepção.",()=>{V.tab="admins";go("admin")}],
+ ["Distrito","Só o pastor vê esta aba: igrejas do distrito e a mudança de distrito, que arquiva os dados antigos sem apagar.",()=>{V.tab="distrito";go("admin")}]];
+let DM={i:0,on:false,pausa:false,t:null,box:null,ini:0};const DUR=7000;
+function demoIniciar(i){DM.on=true;DM.pausa=false;document.body.classList.add("demo-on");if(!DM.box){DM.box=document.createElement("div");DM.box.className="demo";document.body.appendChild(DM.box);
+ DM.box.addEventListener("click",e=>{const a=e.target.dataset.a;if(a==="prev")demoIr(DM.i-1);if(a==="next")demoIr(DM.i+1);if(a==="pause"){DM.pausa=!DM.pausa;demoDraw();demoTimer()}if(a==="close")demoFim()})}
+ demoIr(i||0)}
+function demoIr(i){const n=DEMO.length;DM.i=(i+n)%n;document.querySelectorAll(".modal-bg").forEach(m=>m.remove());const s0=save;try{DEMO[DM.i][2]()}catch(e){}scrollTo&&DM.i!==9&&scrollTo(0,0);demoDraw();demoTimer()}
+function demoDraw(){const [t,txt]=DEMO[DM.i];DM.box.innerHTML=`<div class="t"><span>Passo ${DM.i+1} de ${DEMO.length} · ${esc(t)}</span><span>${DM.pausa?"Pausado":"Avança sozinho"}</span></div><p>${esc(txt)}</p><div class="pb"><i></i></div>
+ <div class="ctl"><div style="display:flex;gap:6px"><button data-a="prev" title="Passo anterior">‹ Voltar</button><button data-a="pause">${DM.pausa?"▶ Seguir":"⏸ Pausar"}</button><button data-a="next" title="Próximo passo">Avançar ›</button></div><button data-a="close">Sair</button></div>`}
+function demoTimer(){clearTimeout(DM.t);const bar=DM.box.querySelector(".pb i");if(DM.pausa){bar.style.transition="none";bar.style.width="0";return}
+ bar.style.transition="none";bar.style.width="0";requestAnimationFrame(()=>requestAnimationFrame(()=>{bar.style.transition=`width ${DUR}ms linear`;bar.style.width="100%"}));DM.t=setTimeout(()=>demoIr(DM.i+1),DUR)}
+function demoFim(){clearTimeout(DM.t);DM.on=false;DM.box?.remove();DM.box=null;document.body.classList.remove("demo-on");document.querySelectorAll(".modal-bg").forEach(m=>m.remove())}
+document.addEventListener("click",e=>{if(DM.on&&!DM.pausa&&e.isTrusted&&!e.target.closest(".demo")&&!e.target.closest(".proto")){DM.pausa=true;demoDraw();demoTimer()}},true);
+document.querySelectorAll(".proto [data-v]").forEach(b=>b.addEventListener("click",()=>{if(DM.on)demoFim()}));
+if(!h)demoIniciar(0);
 </script>
 </body>
 </html>

@@ -162,7 +162,7 @@ function comIgr(fn){return (...a)=>{if(!V.igr||!IGS().includes(V.igr))return fn(
 const save=()=>{try{localStorage.setItem(KEY3,JSON.stringify(DB))}catch(e){}};
 function ask(msg,ok,lbl){const m=document.createElement("div");m.className="modal-bg";m.innerHTML=`<div class="modal"><p style="margin:4px 0 0">${esc(msg)}</p><div class="foot">${ok?`<button data-x>Cancelar</button><button class="pri" data-ok>${esc(lbl||"Confirmar")}</button>`:`<button class="pri" data-x>Ok</button>`}</div></div>`;document.body.appendChild(m);m.addEventListener("click",e=>{const t=e.target;if(t===m||t.hasAttribute("data-x"))m.remove();if(t.hasAttribute("data-ok")){m.remove();ok()}})}
 function copiar(txt){try{navigator.clipboard.writeText(txt).then(()=>toast("Copiado"),()=>toast("Selecione o texto e copie"))}catch(e){toast("Selecione o texto e copie")}}
-let V={view:"dupla",dupla:"d1",tab:"painel",tri:1,filtro:"todos",busca:"",fdupla:""};
+let V={view:"login-admin",dupla:"d1",tab:"painel",tri:1,filtro:"todos",busca:"",fdupla:""};
 const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const $=s=>document.querySelector(s);
 const fmtD=s=>s?new Date(s.length>10?s:s+"T12:00").toLocaleDateString("pt-BR",{day:"2-digit",month:"2-digit"}):"";
@@ -586,7 +586,7 @@ function exportar(){const H=["dupla","unidade","aluno","whatsapp","bairro","orig
 function go(v){V.view=v;V.filtro="todos";if(v==="admin")V.tri=triAtual();render();scrollTo(0,0)}
 document.querySelectorAll(".proto [data-v]").forEach(b=>b.onclick=()=>go(b.dataset.v));
 $("#pDupla").onchange=e=>{V.dupla=e.target.value;render()};
-$("#pReset").onclick=()=>ask("Apagar as edições e voltar aos dados de exemplo?",()=>{DB=novoDB();S=cur().dados;migrar();V.user=null;V.igr="";save();go("dupla")},"Restaurar");
+$("#pReset").onclick=()=>ask("Apagar as edições e voltar aos dados de exemplo?",()=>{DB=novoDB();S=cur().dados;migrar();V.user=null;V.igr="";save();go("login-admin")},"Restaurar");
 const h=location.hash.match(/d=([\w]+)/);if(h){const x=S.duplas.find(d=>d.tok===h[1]);if(x){V.dupla=x.id;V.view="login-dupla"}}
 render();
 </script>

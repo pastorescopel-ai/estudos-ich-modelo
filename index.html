@@ -160,7 +160,7 @@ DB.distritos.forEach(x=>{if(!x.igrejas){x.igrejas=x.id==="dist1"?IGEX.slice():[x
 let S=cur().dados;
 function migrar(){if(S.mig3)return;if(!S.visitas)S.visitas=seedVisitas();S.alunos.forEach(a=>{if(a.novo&&a.origem==="Visita (recepção)"&&!a.deleg)a.deleg=d(-5)});if(!S.duplas.some(x=>x.tipo==="classe")){S.duplas.push(...seedClasses());S.alunos.push(...seedAlunosClasses())}if(!S.admins.some(a=>a.papel==="Recepção"))S.admins.push({id:"r1",nome:"(exemplo) Equipe da recepção",email:"recepcao@exemplo.com",papel:"Recepção",ativo:true});S.mig3=true}
 migrar();
-function semWhatsIni(){let k=0;(DB.distritos||[]).forEach(x=>(x.dados.alunos||[]).forEach(a=>{if(a.semWhats!==undefined)return;if(a.tel){a.semWhats=false;return}k++;if(k%5===0)a.semWhats=true;else{a.semWhats=false;a.tel=fmtTel("1997"+String(3100000+k*7919).slice(-7))}}));save()}
+function semWhatsIni(){let k=0;(DB.distritos||[]).forEach(x=>(x.dados.visitas||[]).forEach(v=>{if(v.semWhats===undefined)v.semWhats=!v.tel}));(DB.distritos||[]).forEach(x=>(x.dados.alunos||[]).forEach(a=>{if(a.semWhats!==undefined)return;if(a.tel){a.semWhats=false;return}k++;if(k%5===0)a.semWhats=true;else{a.semWhats=false;a.tel=fmtTel("1997"+String(3100000+k*7919).slice(-7))}}));save()}
 const IG=()=>cur().igreja,DN=()=>cur().nome,IGS=()=>cur().igrejas;
 const igrDe=x=>(x&&x.igreja)||IGS()[0];
 const curto=n=>String(n||"").replace(/^Igreja\s+/i,"");
@@ -558,7 +558,7 @@ const STV={pendente:["Aguardando dupla","s-aceitou"],delegada:["Com a dupla","s-
 function visCard(v,admin){const dp=dupla(v.dupla);
  return `<div class="row" style="display:block"><div style="display:flex;justify-content:space-between;gap:8px;align-items:center"><span class="nm">${esc(v.nome)}</span>
   <span class="chip ${STV[v.status][1]}">${STV[v.status][0]}${v.status==="delegada"&&dp?" "+esc(dp.cod):""}</span></div>
-  <div class="sub">${esc(curto(igrDe(v)))} · visitou em ${fmtD(v.data)}${v.primeira?" · 1ª vez":""}${v.bairro?" · "+esc(v.bairro):""}${v.tel?" · "+esc(fmtTel(v.tel)):""}</div>
+  <div class="sub">${esc(curto(igrDe(v)))} · visitou em ${fmtD(v.data)}${v.primeira?" · 1ª vez":""}${v.bairro?" · "+esc(v.bairro):""}${v.tel?" · "+esc(fmtTel(v.tel)):v.semWhats?" · sem WhatsApp":""}</div>
   <div class="sub">${esc(v.como)}${v.convidou?" · convidado por "+esc(v.convidou):""}</div>
   ${v.inter.length?`<div style="margin-top:4px">${v.inter.map(i=>`<span class="chip">${esc(i)}</span>`).join("")}</div>`:""}
   ${v.pedido?`<div class="sub" style="margin-top:4px">Pedido de oração: ${esc(v.pedido)}</div>`:""}
@@ -576,7 +576,7 @@ function aVisitas(){const pend=S.visitas.filter(v=>v.status==="pendente"),out=S.
 
 function delegar(id){const v=S.visitas.find(x=>x.id===id);const dp=document.getElementById("sd-"+id).value,se=document.getElementById("ss-"+id).value;
  const go_=()=>{const obs=[v.inter.length?"Interesse: "+v.inter.join(", "):"",v.pedido?"Pedido: "+v.pedido:"",v.convidou?"Convidado por "+v.convidou:""].filter(Boolean).join(". ");
-  S.alunos.push({id:uid(),deleg:d(0),hist:[{d:v.data,t:"Visitou a igreja · "+curto(igrDe(v))},{d:d(0),t:"Encaminhado(a) pela coordenação a "+titEq(dupla(dp))}],dupla:dp,nome:v.nome,tel:v.tel,semWhats:!dig(v.tel),bairro:v.bairro,origem:"Visita (recepção)",sit:"lista",serie:se,lic:0,prox:"",ini:"",aceitou:"",bat:"",ato:"",pos:[false,false,false],obs:"Visitou em "+fmtD(v.data)+". "+obs,novo:true,visita:v.id});
+  S.alunos.push({id:uid(),deleg:d(0),hist:[{d:v.data,t:"Visitou a igreja · "+curto(igrDe(v))},{d:d(0),t:"Encaminhado(a) pela coordenação a "+titEq(dupla(dp))}],dupla:dp,nome:v.nome,tel:v.tel,semWhats:!!v.semWhats||!dig(v.tel),bairro:v.bairro,origem:"Visita (recepção)",sit:"lista",serie:se,lic:0,prox:"",ini:"",aceitou:"",bat:"",ato:"",pos:[false,false,false],obs:"Visitou em "+fmtD(v.data)+". "+obs,novo:true,visita:v.id});
   v.status="delegada";v.dupla=dp;v.em=d(0);save();render();toast(`${v.nome} enviada para ${titEq(dupla(dp))}`)};
  const tmp={id:"tmp",dupla:dp,nome:v.nome,tel:v.tel};const jaAqui=S.alunos.find(b=>b.dupla===dp&&mesmo(tmp,b));
  if(jaAqui)return ask(`${v.nome} já está na lista de ${titEq(dupla(dp))}. Escolha outra dupla ou classe, ou arquive a visita.`);
@@ -593,7 +593,8 @@ function formVisita(){return `<form id="fv" onsubmit="event.preventDefault();sal
  <div class="nm">Nova visita</div>
  <label>Igreja visitada</label>${selIgr('name="igreja"',V.user?.igreja)}
  <label>Nome</label><input name="nome" placeholder="Nome da pessoa ou da família">
- <div class="two"><div><label>WhatsApp</label><input name="tel" inputmode="tel" data-tel maxlength="15" autocomplete="tel" placeholder="(19) 99999-9999"></div><div><label>Bairro</label><input name="bairro" placeholder="Jd. Amanda"></div></div>
+ <div class="two"><div><label>WhatsApp <span style="color:var(--er)">*</span></label><input name="tel" inputmode="tel" data-tel maxlength="15" autocomplete="tel" placeholder="(19) 99999-9999"></div><div><label>Bairro</label><input name="bairro" placeholder="Jd. Amanda"></div></div>
+ <label class="chip" style="display:inline-flex;gap:6px;align-items:center;margin-top:6px;font-size:13px;color:var(--tx)"><input type="checkbox" name="semWhats" style="width:auto;margin:0" onchange="const t=this.form.elements.tel;t.disabled=this.checked;if(this.checked){t.value='';t.placeholder='Sem WhatsApp';t.style.background='#f1efe8';t.style.borderColor=''}else{t.placeholder='(19) 99999-9999';t.style.background='';t.focus()}">Não tem WhatsApp</label>
  <div class="two"><div><label>Data da visita</label>${campoDt('name="data"',d(0),false)}</div><div><label>Veio antes?</label><select name="primeira"><option value="1">1ª vez</option><option value="0">Já veio antes</option></select></div></div>
  <label>Como conheceu a igreja</label><select name="como">${COMO.map(c=>`<option>${c}</option>`).join("")}</select>
  <label>Quem convidou (se alguém)</label><input name="convidou" placeholder="Nome do membro">
@@ -603,9 +604,10 @@ function formVisita(){return `<form id="fv" onsubmit="event.preventDefault();sal
  <p class="muted" data-err style="color:var(--er)"></p>
  <button class="pri" style="width:100%;margin-top:6px">Registrar visita</button></form>`}
 
-function salvarVisita(f){const g=n=>val(f.elements[n]).trim();{const ed=errosDt(f);if(ed){f.querySelector("[data-err]").textContent=ed;return}}if(!g("nome")){f.querySelector("[data-err]").textContent="Digite o nome.";return}
+function salvarVisita(f){const g=n=>val(f.elements[n]).trim();{const ed=errosDt(f);if(ed){f.querySelector("[data-err]").textContent=ed;return}}
+ const semW=f.elements.semWhats.checked;if(!semW&&!dig(f.elements.tel.value)){f.querySelector("[data-err]").textContent="Informe o WhatsApp da pessoa ou marque “Não tem WhatsApp”.";return}if(!g("nome")){f.querySelector("[data-err]").textContent="Digite o nome.";return}
  if(telErro(g("tel"))){f.querySelector("[data-err]").textContent=telErro(g("tel"));return}
- S.visitas.push({id:uid(),nome:g("nome"),tel:fmtTel(g("tel")),bairro:g("bairro"),data:g("data")||d(0),primeira:g("primeira")==="1",como:g("como"),convidou:g("convidou"),
+ S.visitas.push({id:uid(),nome:g("nome"),tel:semW?"":fmtTel(g("tel")),semWhats:semW,bairro:g("bairro"),data:g("data")||d(0),primeira:g("primeira")==="1",como:g("como"),convidou:g("convidou"),
   inter:[...f.querySelectorAll("[name=inter]:checked")].map(x=>x.value),pedido:g("pedido"),autoriza:f.elements.autoriza.checked,status:"pendente",dupla:"",em:"",igreja:g("igreja"),por:V.view==="admin"?"Admin":"Recepção"});
  save();document.querySelector(".modal-bg")?.remove();render();toast("Visita registrada. Os admins vão encaminhar para uma dupla.")}
 
